@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>论文阅读树</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#69707f;--line:#e3e6ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei",system-ui,Segoe UI,sans-serif}
+.wrap{max-width:1150px;margin:0 auto;padding:28px 20px 60px}
+header{background:linear-gradient(135deg,#1e2a4a,#3b2f63 55%,#7a2f5f);color:#fff;border-radius:18px;padding:30px 34px;margin-bottom:22px}
+header h1{margin:0 0 6px;font-size:26px;letter-spacing:1px}
+header p{margin:0;opacity:.85;font-size:13.5px}
+.stats{margin-top:12px;font-size:12.5px;opacity:.9}
+.searchbar{position:sticky;top:0;z-index:9;background:var(--bg);padding:10px 0}
+#q{width:100%;padding:10px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;outline:none;background:var(--card)}
+#q:focus{border-color:#7a2f5f}
+#hit{font-size:12px;color:var(--mut);margin:6px 2px}
+/* 总览图 */
+.overview{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:26px}
+.overview h2{margin:2px 0 6px;font-size:16px}
+/* 分支 */
+.branch{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;margin-bottom:18px;overflow:hidden}
+.bhead{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;user-select:none}
+.bhead .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.bhead h2{margin:0;font-size:16.5px}
+.bhead .cnt{margin-left:auto;font-size:12px;color:#fff;background:var(--c);border-radius:99px;padding:2px 10px}
+.bhead .arr{color:var(--mut);font-size:12px;transition:transform .2s}
+.branch.closed .arr{transform:rotate(-90deg)}
+.bsub{padding:0 18px 4px;color:var(--mut);font-size:12.8px;line-height:1.6}
+.branch.closed .groups,.branch.closed .bsub{display:none}
+.groups{padding:6px 18px 16px}
+.grp{margin-top:10px}
+.grp>h3{margin:0 0 6px;font-size:13px;color:var(--c);letter-spacing:.5px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+ul.leaf{list-style:none;margin:0;padding:0}
+ul.leaf li{position:relative;padding:7px 0 7px 22px;border-left:1px solid var(--line);margin-left:8px}
+ul.leaf li::before{content:"";position:absolute;left:-5px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.55}
+.pmain{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pmain a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.pmain a:hover{color:var(--c);text-decoration:underline}
+.yr{font-size:11px;color:#fff;background:var(--c);border-radius:6px;padding:1px 7px;opacity:.85;flex:none}
+.cat{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 7px;flex:none}
+.pdesc{margin:3px 0 0;color:var(--mut);font-size:12.6px;line-height:1.55}
+.hidden{display:none!important}
+mark{background:#ffe9a8;padding:0 2px;border-radius:3px}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:30px}
+</style></head><body><div class="wrap">
+<header><h1>论文阅读树 Paper Reading Tree</h1><p>158 篇已读论文 · 按「骨干网络 → 分割谱系 → 图像翻译 → 扩散模型 → 虚拟染色主线」的脉络组织</p><div class="stats">2024 年起主线从 GAN 转向扩散模型 · 核心方向：虚拟染色（H&E ↔ IHC，肾病理） · 点击分支标题可折叠</div></header>
+<div class="searchbar"><input id="q" type="text" placeholder="搜索论文（标题 / 摘要关键词，如：diffusion、肾、ControlNet…）"><div id="hit"></div></div>
+<div class="overview"><h2>整体脉络</h2>
+<svg viewBox="0 0 1080 400" style="width:100%;height:auto" font-family="Microsoft YaHei,sans-serif">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#8b93a7"/></marker>
+<marker id="arP" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#db2777"/></marker>
+</defs>
+<g font-size="13" text-anchor="middle">
+<rect x="20" y="30" width="190" height="52" rx="10" fill="#2563eb" opacity=".12"/><text x="115" y="52" fill="#2563eb" font-weight="bold">卷积骨干</text><text x="115" y="70" fill="#2563eb">AlexNet→ResNet</text>
+<rect x="20" y="300" width="190" height="52" rx="10" fill="#2563eb" opacity=".12"/><text x="115" y="322" fill="#2563eb" font-weight="bold">Transformer</text><text x="115" y="340" fill="#2563eb">ViT / Swin / CLIP</text>
+<rect x="268" y="120" width="200" height="52" rx="10" fill="#059669" opacity=".14"/><text x="368" y="142" fill="#059669" font-weight="bold">U-Net 谱系</text><text x="368" y="160" fill="#059669">UNet++ / Attention</text>
+<rect x="268" y="240" width="200" height="52" rx="10" fill="#7c3aed" opacity=".14"/><text x="368" y="262" fill="#7c3aed" font-weight="bold">模块改进</text><text x="368" y="280" fill="#7c3aed">频域注意力 / Mamba</text>
+<rect x="520" y="30" width="200" height="52" rx="10" fill="#d97706" opacity=".14"/><text x="620" y="52" fill="#d97706" font-weight="bold">GAN 图像翻译</text><text x="620" y="70" fill="#d97706">pix2pix / CycleGAN</text>
+<rect x="520" y="180" width="200" height="52" rx="10" fill="#dc2626" opacity=".13"/><text x="620" y="202" fill="#dc2626" font-weight="bold">扩散模型</text><text x="620" y="220" fill="#dc2626">DDPM→LDM→ControlNet</text>
+<rect x="520" y="300" width="200" height="52" rx="10" fill="#d97706" opacity=".14"/><text x="620" y="322" fill="#d97706" font-weight="bold">风格迁移</text><text x="620" y="340" fill="#d97706">AdaIN → DEADiff</text>
+<rect x="830" y="120" width="230" height="150" rx="14" fill="#db2777" opacity=".15"/><rect x="830" y="120" width="230" height="150" rx="14" fill="none" stroke="#db2777" stroke-width="1.6"/>
+<text x="945" y="152" fill="#db2777" font-weight="bold" font-size="15">虚拟染色主线</text>
+<text x="945" y="176" fill="#db2777" font-size="12">H&E ↔ IHC 跨染色生成</text>
+<text x="945" y="196" fill="#db2777" font-size="12">GAN 时代 → 扩散时代</text>
+<text x="945" y="216" fill="#db2777" font-size="12">肾病理 × ControlNet × 扩散</text>
+<text x="945" y="236" fill="#db2777" font-size="12">38 篇 · 课题核心</text>
+<line x1="210" y1="56" x2="268" y2="140" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="210" y1="326" x2="268" y2="272" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="468" y1="146" x2="520" y2="60" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="468" y1="146" x2="520" y2="200" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="468" y1="266" x2="520" y2="220" stroke="#8b93a7" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="720" y1="56" x2="830" y2="160" stroke="#db2777" stroke-width="2" marker-end="url(#arP)"/>
+<line x1="720" y1="206" x2="830" y2="195" stroke="#db2777" stroke-width="2" marker-end="url(#arP)"/>
+<line x1="720" y1="326" x2="830" y2="235" stroke="#db2777" stroke-width="2" marker-end="url(#arP)"/>
+<text x="770" y="45" font-size="11" fill="#8b93a7">StainGAN 系</text>
+<text x="770" y="188" font-size="11" fill="#8b93a7">StainFuser / HistDiST</text>
+<text x="775" y="315" font-size="11" fill="#8b93a7">风格先验</text>
+</g>
+</svg>
+</div>
+<section class="branch" id="b1" style="--c:#2563eb">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>① 卷积时代：视觉骨干网络</h2><span class="cnt">8 篇</span><span class="arr">▾</span></div>
+<div class="bsub">一切视觉模型的起点。AlexNet 点火，VGG/GoogLeNet 探索深度，ResNet 的残差连接解决深层训练，随后 Transformer 与 BERT 引爆范式转移。</div><div class="groups">
+<div class="grp"><h3>CNN 骨干演进</h3><ul class="leaf">
+<li class="lf" data-t="alexnet 深度 cnn 复兴之作，imagenet 夺冠"><div class="pmain"><a href="07_经典网络/AlexNet.pdf">AlexNet</a><span class="yr">2012</span><span class="cat">07 经典网络</span></div><p class="pdesc">深度 CNN 复兴之作，ImageNet 夺冠</p></li>
+<li class="lf" data-t="nin 1×1 卷积 + 全局池化，network-in-network"><div class="pmain"><a href="07_经典网络/NiN.pdf">NiN</a><span class="yr">2013</span><span class="cat">07 经典网络</span></div><p class="pdesc">1×1 卷积 + 全局池化，Network-in-Network</p></li>
+<li class="lf" data-t="vgg 小卷积核堆叠深度，结构极简"><div class="pmain"><a href="07_经典网络/VGG.pdf">VGG</a><span class="yr">2014</span><span class="cat">07 经典网络</span></div><p class="pdesc">小卷积核堆叠深度，结构极简</p></li>
+<li class="lf" data-t="going_deeper_with_convolutions googlenet：inception 多尺度并行"><div class="pmain"><a href="07_经典网络/Going_deeper_with_convolutions.pdf">Going_deeper_with_convolutions</a><span class="yr">2014</span><span class="cat">07 经典网络</span></div><p class="pdesc">GoogLeNet：Inception 多尺度并行</p></li>
+<li class="lf" data-t="deep_residual_learning_for_image_recognition 残差连接，深度网络训练的钥匙"><div class="pmain"><a href="07_经典网络/Deep_Residual_Learning_for_Image_Recognition.pdf">Deep_Residual_Learning_for_Image_Recognition</a><span class="yr">2015</span><span class="cat">07 经典网络</span></div><p class="pdesc">残差连接，深度网络训练的钥匙</p></li>
+</ul></div>
+<div class="grp"><h3>注意力与 Transformer</h3><ul class="leaf">
+<li class="lf" data-t="transformer attention is all you need，序列建模范式转移"><div class="pmain"><a href="07_经典网络/transformer.pdf">transformer</a><span class="yr">2017</span><span class="cat">07 经典网络</span></div><p class="pdesc">Attention Is All You Need，序列建模范式转移</p></li>
+<li class="lf" data-t="bert 双向预训练 + 微调，基础模型开端"><div class="pmain"><a href="07_经典网络/BERT.pdf">BERT</a><span class="yr">2018</span><span class="cat">07 经典网络</span></div><p class="pdesc">双向预训练 + 微调，基础模型开端</p></li>
+<li class="lf" data-t="swin transformer 层级窗口注意力，视觉 transformer 主干"><div class="pmain"><a href="07_经典网络/Swin Transformer.pdf">Swin Transformer</a><span class="yr">2021</span><span class="cat">07 经典网络</span></div><p class="pdesc">层级窗口注意力，视觉 Transformer 主干</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b2" style="--c:#059669">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>② 分割谱系与病理基础模型</h2><span class="cnt">36 篇</span><span class="arr">▾</span></div>
+<div class="bsub">从 U-Net 出发的医学分割谱系，一路演进到 SAM/MedSAM 式提示驱动基础模型；肾病理专用分割是本课题的应用落点。</div><div class="groups">
+<div class="grp"><h3>U-Net 谱系</h3><ul class="leaf">
+<li class="lf" data-t="u-net 医学分割奠基石，编码-解码 + 跳跃连接"><div class="pmain"><a href="05_医学分割_病理AI基础模型/U-Net.pdf">U-Net</a><span class="yr">2015</span><span class="cat">05 医学分割</span></div><p class="pdesc">医学分割奠基石，编码-解码 + 跳跃连接</p></li>
+<li class="lf" data-t="deep residual u-net 残差思想引入分割网络"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Deep Residual U-Net.pdf">Deep Residual U-Net</a><span class="yr">2017</span><span class="cat">05 医学分割</span></div><p class="pdesc">残差思想引入分割网络</p></li>
+<li class="lf" data-t="unet++ 嵌套密集跳连，缩小语义鸿沟"><div class="pmain"><a href="05_医学分割_病理AI基础模型/UNet++.pdf">UNet++</a><span class="yr">2018</span><span class="cat">05 医学分割</span></div><p class="pdesc">嵌套密集跳连，缩小语义鸿沟</p></li>
+<li class="lf" data-t="attention u-net 注意力门控，自动聚焦病灶"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Attention U-Net.pdf">Attention U-Net</a><span class="yr">2018</span><span class="cat">05 医学分割</span></div><p class="pdesc">注意力门控，自动聚焦病灶</p></li>
+<li class="lf" data-t="rethinkingtheu-netarchitecturedesignformedicalimage 重审 u-net 编码解码设计"><div class="pmain"><a href="05_医学分割_病理AI基础模型/RethinkingtheU-Netarchitecturedesignformedicalimage.pdf">RethinkingtheU-Netarchitecturedesignformedicalimage</a><span class="yr">2018</span><span class="cat">05 医学分割</span></div><p class="pdesc">重审 U-Net 编码解码设计</p></li>
+<li class="lf" data-t="hiformer cnn + transformer 多尺度混合分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/HiFormer.pdf">HiFormer</a><span class="yr">2023</span><span class="cat">05 医学分割</span></div><p class="pdesc">CNN + Transformer 多尺度混合分割</p></li>
+<li class="lf" data-t="csama2.5dcross-slice attention module 2.5d 跨层注意力，各向异性体数据分割"><div class="pmain"><a href="04_频域_注意力机制/CSAMA2.5DCross-Slice Attention Module.pdf">CSAMA2.5DCross-Slice Attention Module</a><span class="yr">2024</span><span class="cat">04 频域注意力</span></div><p class="pdesc">2.5D 跨层注意力，各向异性体数据分割</p></li>
+</ul></div>
+<div class="grp"><h3>通用分割</h3><ul class="leaf">
+<li class="lf" data-t="mask r-cnn 检测 + 实例分割统一框架"><div class="pmain"><a href="07_经典网络/Mask R-CNN.pdf">Mask R-CNN</a><span class="yr">2017</span><span class="cat">07 经典网络</span></div><p class="pdesc">检测 + 实例分割统一框架</p></li>
+<li class="lf" data-t="deeplabv3+ 空洞卷积 + 编码解码语义分割"><div class="pmain"><a href="07_经典网络/DeepLabv3+.pdf">DeepLabv3+</a><span class="yr">2018</span><span class="cat">07 经典网络</span></div><p class="pdesc">空洞卷积 + 编码解码语义分割</p></li>
+<li class="lf" data-t="superpixel 超像素辅助分割（eswa 2024）"><div class="pmain"><a href="05_医学分割_病理AI基础模型/superpixel.pdf">superpixel</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">超像素辅助分割（ESWA 2024）</p></li>
+</ul></div>
+<div class="grp"><h3>视觉-语言基础模型</h3><ul class="leaf">
+<li class="lf" data-t="clip 图文对比预训练，开放词汇起点"><div class="pmain"><a href="07_经典网络/CLIP.pdf">CLIP</a><span class="yr">2021</span><span class="cat">07 经典网络</span></div><p class="pdesc">图文对比预训练，开放词汇起点</p></li>
+<li class="lf" data-t="medclip 医学图文对比预训练"><div class="pmain"><a href="05_医学分割_病理AI基础模型/MedCLIP.pdf">MedCLIP</a><span class="yr">2022</span><span class="cat">05 医学分割</span></div><p class="pdesc">医学图文对比预训练</p></li>
+<li class="lf" data-t="biomedclip 生物医学图文基础模型"><div class="pmain"><a href="05_医学分割_病理AI基础模型/BiomedCLIP.pdf">BiomedCLIP</a><span class="yr">2023</span><span class="cat">05 医学分割</span></div><p class="pdesc">生物医学图文基础模型</p></li>
+<li class="lf" data-t="segment_anything sam：提示式分割基础模型"><div class="pmain"><a href="07_经典网络/Segment_Anything.pdf">Segment_Anything</a><span class="yr">2023</span><span class="cat">07 经典网络</span></div><p class="pdesc">SAM：提示式分割基础模型</p></li>
+<li class="lf" data-t="segment_anything_翻译版 sam 中文对照版"><div class="pmain"><a href="07_经典网络/Segment_Anything_翻译版.pdf">Segment_Anything_翻译版</a><span class="yr">2023</span><span class="cat">07 经典网络</span></div><p class="pdesc">SAM 中文对照版</p></li>
+<li class="lf" data-t="medical_sam3_foundation_model_for_prompt-driven_medical_image_segmentation 医学 sam3：提示驱动的通用分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Medical_SAM3_Foundation_Model_for_Prompt-Driven_Medical_Image_Segmentation.pdf">Medical_SAM3_Foundation_Model_for_Prompt-Driven_Medical_Image_Segmentation</a><span class="yr">2026</span><span class="cat">05 医学分割</span></div><p class="pdesc">医学 SAM3：提示驱动的通用分割</p></li>
+<li class="lf" data-t="clip-driven_universal_model_for_organ_segmentation_and_tumor_detection clip 语义先验的通用器官分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/CLIP-Driven_Universal_Model_for_Organ_Segmentation_and_Tumor_Detection.pdf">CLIP-Driven_Universal_Model_for_Organ_Segmentation_and_Tumor_Detection</a><span class="yr">2023</span><span class="cat">05 医学分割</span></div><p class="pdesc">CLIP 语义先验的通用器官分割</p></li>
+<li class="lf" data-t="2406.19578v1 pathalign：wsi 视觉-语言对齐（google）"><div class="pmain"><a href="05_医学分割_病理AI基础模型/2406.19578v1.pdf">2406.19578v1</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">PathAlign：WSI 视觉-语言对齐（Google）</p></li>
+<li class="lf" data-t="samsa segment anything model enhanced with sam 级联增强的医学分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/SAMSA Segment Anything Model Enhanced with.pdf">SAMSA Segment Anything Model Enhanced with</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">SAM 级联增强的医学分割</p></li>
+<li class="lf" data-t="qcagent_agentic_framework_for_pathology_report_generation 智能体式病理报告生成"><div class="pmain"><a href="05_医学分割_病理AI基础模型/QCAgent_Agentic_Framework_for_Pathology_Report_Generation.pdf">QCAgent_Agentic_Framework_for_Pathology_Report_Generation</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">智能体式病理报告生成</p></li>
+<li class="lf" data-t="gloptth glopath：肾小球病变基础模型"><div class="pmain"><a href="05_医学分割_病理AI基础模型/GloPtth.pdf">GloPtth</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">GloPath：肾小球病变基础模型</p></li>
+<li class="lf" data-t="图文对地数据集 肾病理视觉知识检索平台（llm）"><div class="pmain"><a href="05_医学分割_病理AI基础模型/图文对地数据集.pdf">图文对地数据集</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">肾病理视觉知识检索平台（LLM）</p></li>
+</ul></div>
+<div class="grp"><h3>肾病理与医学应用</h3><ul class="leaf">
+<li class="lf" data-t="infenet_kidney_segmentation_multiscale_jksu-cis_2025 肾小球多尺度分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/InFeNet_Kidney_Segmentation_Multiscale_JKSU-CIS_2025.pdf">InFeNet_Kidney_Segmentation_Multiscale_JKSU-CIS_2025</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">肾小球多尺度分割</p></li>
+<li class="lf" data-t="bioengineering-12-00187 bioengineering 肾病理分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/bioengineering-12-00187.pdf">bioengineering-12-00187</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">Bioengineering 肾病理分割</p></li>
+<li class="lf" data-t="s44443-025-00106-2 jksu-cis 医学图像分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/s44443-025-00106-2.pdf">s44443-025-00106-2</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">JKSU-CIS 医学图像分割</p></li>
+<li class="lf" data-t="1-s2.0-s2667241324000211-main cognitive robotics：sam 相关研究"><div class="pmain"><a href="05_医学分割_病理AI基础模型/1-s2.0-S2667241324000211-main.pdf">1-s2.0-S2667241324000211-main</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">Cognitive Robotics：SAM 相关研究</p></li>
+<li class="lf" data-t="s41746-025-01964-w (3) npj digital medicine 论文"><div class="pmain"><a href="05_医学分割_病理AI基础模型/s41746-025-01964-w (3).pdf">s41746-025-01964-w (3)</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">npj Digital Medicine 论文</p></li>
+<li class="lf" data-t="kidney_segmentation_edge-aware_unet_bioengineering_2026 边缘感知 u-net 肾分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Kidney_Segmentation_Edge-Aware_UNet_Bioengineering_2026.pdf">Kidney_Segmentation_Edge-Aware_UNet_Bioengineering_2026</a><span class="yr">2026</span><span class="cat">05 医学分割</span></div><p class="pdesc">边缘感知 U-Net 肾分割</p></li>
+<li class="lf" data-t="英伟达prpseg 全景肾病理分割的命题学习"><div class="pmain"><a href="05_医学分割_病理AI基础模型/英伟达PrPSeg.pdf">英伟达PrPSeg</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">全景肾病理分割的命题学习</p></li>
+<li class="lf" data-t="3_msmtseg multi-stained multi-tissue segmentation of kidney histology images via generative self-supervised meta-learning framework 多染色多组织肾分割（生成式自监督元学习）"><div class="pmain"><a href="05_医学分割_病理AI基础模型/3_MSMTSeg Multi-Stained Multi-Tissue Segmentation of Kidney Histology Images via Generative Self-Supervised Meta-Learning Framework.pdf">3_MSMTSeg Multi-Stained Multi-Tissue Segmentation of Kidney Histology Images via Generative Self-Supervised Meta-Learning Framework</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">多染色多组织肾分割（生成式自监督元学习）</p></li>
+<li class="lf" data-t="忘了 双注意力多模态融合医学影像"><div class="pmain"><a href="05_医学分割_病理AI基础模型/忘了.pdf">忘了</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">双注意力多模态融合医学影像</p></li>
+<li class="lf" data-t="语言条件控制的分割模型alleviating textual reliance in medical language-guided segmentation 缓解语言引导分割的文本依赖"><div class="pmain"><a href="05_医学分割_病理AI基础模型/语言条件控制的分割模型Alleviating Textual Reliance in Medical Language-guided Segmentation.pdf">语言条件控制的分割模型Alleviating Textual Reliance in Medical Language-guided Segmentation</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">缓解语言引导分割的文本依赖</p></li>
+<li class="lf" data-t="tattask-adaptive transformer for all-in-one 任务自适应 all-in-one 医学图像修复"><div class="pmain"><a href="05_医学分割_病理AI基础模型/TATTask-Adaptive Transformer for All-in-One.pdf">TATTask-Adaptive Transformer for All-in-One</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">任务自适应 All-in-One 医学图像修复</p></li>
+<li class="lf" data-t="diffmic- 扩散网络做医学图像分类（tmi）"><div class="pmain"><a href="05_医学分割_病理AI基础模型/DiffMIC-.pdf">DiffMIC-</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">扩散网络做医学图像分类（TMI）</p></li>
+<li class="lf" data-t="learning-free source free unsupervised domain adaptation for cross-modality medical image segmentation 无源跨模态分割域适应"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Learning-Free Source Free Unsupervised Domain Adaptation for Cross-Modality Medical Image Segmentation.pdf">Learning-Free Source Free Unsupervised Domain Adaptation for Cross-Modality Medical Image Segmentation</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">无源跨模态分割域适应</p></li>
+<li class="lf" data-t="multimodal_medical_image_segmentation_algorithm_based_on_convolutional_neural_networks 多模态医学图像分割"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Multimodal_Medical_Image_Segmentation_Algorithm_Based_on_Convolutional_Neural_Networks.pdf">Multimodal_Medical_Image_Segmentation_Algorithm_Based_on_Convolutional_Neural_Networks</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">多模态医学图像分割</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b6" style="--c:#7c3aed">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>③ 频域与注意力机制改进</h2><span class="cnt">6 篇</span><span class="arr">▾</span></div>
+<div class="bsub">给分割与染色网络换更强引擎：频率通道注意力、小波卷积、跨层注意力等模块化改进，可直接插入 U-Net 系骨干。</div><div class="groups">
+<div class="grp"><h3>模块化改进</h3><ul class="leaf">
+<li class="lf" data-t="fcanet_frequency_channel_attention_networks 频率通道注意力（dct）"><div class="pmain"><a href="04_频域_注意力机制/FcaNet_Frequency_Channel_Attention_Networks.pdf">FcaNet_Frequency_Channel_Attention_Networks</a><span class="yr">2020</span><span class="cat">04 频域注意力</span></div><p class="pdesc">频率通道注意力（DCT）</p></li>
+<li class="lf" data-t="segnext_rethinking convolutional attention design segnext：重思卷积注意力"><div class="pmain"><a href="04_频域_注意力机制/SegNeXt_Rethinking Convolutional Attention Design.pdf">SegNeXt_Rethinking Convolutional Attention Design</a><span class="yr">2022</span><span class="cat">04 频域注意力</span></div><p class="pdesc">SegNeXt：重思卷积注意力</p></li>
+<li class="lf" data-t="wtconv_wavelet_convolutions_for_large_receptive_fields 小波卷积扩大感受野"><div class="pmain"><a href="04_频域_注意力机制/WTConv_Wavelet_Convolutions_for_Large_Receptive_Fields.pdf">WTConv_Wavelet_Convolutions_for_Large_Receptive_Fields</a><span class="yr">2024</span><span class="cat">04 频域注意力</span></div><p class="pdesc">小波卷积扩大感受野</p></li>
+<li class="lf" data-t="madgnet_modality-agnostic_domain_generalizable_medical_image_segmentation 模态不可知域泛化分割"><div class="pmain"><a href="04_频域_注意力机制/MADGNet_Modality-agnostic_Domain_Generalizable_Medical_Image_Segmentation.pdf">MADGNet_Modality-agnostic_Domain_Generalizable_Medical_Image_Segmentation</a><span class="yr">2024</span><span class="cat">04 频域注意力</span></div><p class="pdesc">模态不可知域泛化分割</p></li>
+<li class="lf" data-t="medical_frequency_domain_learning_consider_inter-class_and_intra-class_frequency_for_medical_image_segmentation_and_classification 医学频域学习（类间/类内频率）"><div class="pmain"><a href="04_频域_注意力机制/Medical_Frequency_Domain_Learning_Consider_Inter-class_and_Intra-class_Frequency_for_Medical_Image_Segmentation_and_Classification.pdf">Medical_Frequency_Domain_Learning_Consider_Inter-class_and_Intra-class_Frequency_for_Medical_Image_Segmentation_and_Classification</a><span class="yr">2024</span><span class="cat">04 频域注意力</span></div><p class="pdesc">医学频域学习（类间/类内频率）</p></li>
+<li class="lf" data-t="meganet-w 小波驱动边缘引导注意力"><div class="pmain"><a href="04_频域_注意力机制/MEGANet-W.pdf">MEGANet-W</a><span class="yr">2025</span><span class="cat">04 频域注意力</span></div><p class="pdesc">小波驱动边缘引导注意力</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b3" style="--c:#d97706">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>④ 图像翻译与风格迁移（GAN → 扩散）</h2><span class="cnt">19 篇</span><span class="arr">▾</span></div>
+<div class="bsub">虚拟染色的技术源头：pix2pix/CycleGAN 建立图像翻译范式，风格迁移从 Gatys 一路演化到扩散时代的 DEADiff/StyleStudio。</div><div class="groups">
+<div class="grp"><h3>风格迁移基础</h3><ul class="leaf">
+<li class="lf" data-t="(一个adain的优化)gatys_image_style_transfer_cvpr_2016_paper gatys：神经风格迁移开山之作"><div class="pmain"><a href="03_风格迁移_I2I翻译/(一个Adain的优化)Gatys_Image_Style_Transfer_CVPR_2016_paper.pdf">(一个Adain的优化)Gatys_Image_Style_Transfer_CVPR_2016_paper</a><span class="yr">2016</span><span class="cat">03 风格迁移</span></div><p class="pdesc">Gatys：神经风格迁移开山之作</p></li>
+<li class="lf" data-t="arbitrary style transfer in real-time with adaptive instance normalization adain：任意风格实时迁移"><div class="pmain"><a href="03_风格迁移_I2I翻译/Arbitrary Style Transfer in Real-time with Adaptive Instance Normalization.pdf">Arbitrary Style Transfer in Real-time with Adaptive Instance Normalization</a><span class="yr">2017</span><span class="cat">03 风格迁移</span></div><p class="pdesc">AdaIN：任意风格实时迁移</p></li>
+</ul></div>
+<div class="grp"><h3>GAN 图像翻译</h3><ul class="leaf">
+<li class="lf" data-t="image-to-imagetranslationwithconditionaladversarialnetworks pix2pix：条件 gan 图像翻译"><div class="pmain"><a href="03_风格迁移_I2I翻译/Image-to-ImageTranslationwithConditionalAdversarialNetworks.pdf">Image-to-ImageTranslationwithConditionalAdversarialNetworks</a><span class="yr">2017</span><span class="cat">03 风格迁移</span></div><p class="pdesc">pix2pix：条件 GAN 图像翻译</p></li>
+<li class="lf" data-t="unpaired image-to-image translation using cycle-consistent adversarial networks cyclegan：无配对翻译，虚拟染色前身"><div class="pmain"><a href="03_风格迁移_I2I翻译/Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks.pdf">Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks</a><span class="yr">2017</span><span class="cat">03 风格迁移</span></div><p class="pdesc">CycleGAN：无配对翻译，虚拟染色前身</p></li>
+<li class="lf" data-t="munit_multimodal_unsupervised_image-to-image_translation 内容/风格解耦的多模态翻译"><div class="pmain"><a href="03_风格迁移_I2I翻译/MUNIT_Multimodal_Unsupervised_Image-to-Image_Translation.pdf">MUNIT_Multimodal_Unsupervised_Image-to-Image_Translation</a><span class="yr">2018</span><span class="cat">03 风格迁移</span></div><p class="pdesc">内容/风格解耦的多模态翻译</p></li>
+<li class="lf" data-t="drit_diverse_image-to-image_translation_via_disentangled_representations 解耦表示的多样图像翻译"><div class="pmain"><a href="03_风格迁移_I2I翻译/DRIT_Diverse_Image-to-Image_Translation_via_Disentangled_Representations.pdf">DRIT_Diverse_Image-to-Image_Translation_via_Disentangled_Representations</a><span class="yr">2018</span><span class="cat">03 风格迁移</span></div><p class="pdesc">解耦表示的多样图像翻译</p></li>
+<li class="lf" data-t="semantic image synthesis with spatially-adaptive normalization spade：语义图条件合成"><div class="pmain"><a href="03_风格迁移_I2I翻译/Semantic Image Synthesis with Spatially-Adaptive Normalization.pdf">Semantic Image Synthesis with Spatially-Adaptive Normalization</a><span class="yr">2019</span><span class="cat">03 风格迁移</span></div><p class="pdesc">SPADE：语义图条件合成</p></li>
+</ul></div>
+<div class="grp"><h3>医学图像翻译</h3><ul class="leaf">
+<li class="lf" data-t="unsupervised_medical_image_translation_using_cycle-medgan (1) cycle-medgan 医学模态转换"><div class="pmain"><a href="03_风格迁移_I2I翻译/Unsupervised_Medical_Image_Translation_Using_Cycle-MedGAN (1).pdf">Unsupervised_Medical_Image_Translation_Using_Cycle-MedGAN (1)</a><span class="yr">2018</span><span class="cat">03 风格迁移</span></div><p class="pdesc">Cycle-MedGAN 医学模态转换</p></li>
+<li class="lf" data-t="dual_contrastive_learning_for_unsupervised_i2i_translation_cvprw2021 双对比学习的无监督翻译"><div class="pmain"><a href="03_风格迁移_I2I翻译/Dual_Contrastive_Learning_for_Unsupervised_I2I_Translation_CVPRW2021.pdf">Dual_Contrastive_Learning_for_Unsupervised_I2I_Translation_CVPRW2021</a><span class="yr">2021</span><span class="cat">03 风格迁移</span></div><p class="pdesc">双对比学习的无监督翻译</p></li>
+<li class="lf" data-t="模态转换cyclegan applied soft computing 模态转换"><div class="pmain"><a href="03_风格迁移_I2I翻译/模态转换cyclegan.pdf">模态转换cyclegan</a><span class="yr">2021</span><span class="cat">03 风格迁移</span></div><p class="pdesc">Applied Soft Computing 模态转换</p></li>
+</ul></div>
+<div class="grp"><h3>扩散时代的风格迁移</h3><ul class="leaf">
+<li class="lf" data-t="diffusest 扩散空间风格迁移"><div class="pmain"><a href="03_风格迁移_I2I翻译/DiffuseST.pdf">DiffuseST</a><span class="yr">2023</span><span class="cat">03 风格迁移</span></div><p class="pdesc">扩散空间风格迁移</p></li>
+<li class="lf" data-t="zero-shot_contrastive_loss_for_text-guided_diffusion_style_transfer_iccv2023 零样本对比损失的文本引导迁移"><div class="pmain"><a href="03_风格迁移_I2I翻译/Zero-Shot_Contrastive_Loss_for_Text-Guided_Diffusion_Style_Transfer_ICCV2023.pdf">Zero-Shot_Contrastive_Loss_for_Text-Guided_Diffusion_Style_Transfer_ICCV2023</a><span class="yr">2023</span><span class="cat">03 风格迁移</span></div><p class="pdesc">零样本对比损失的文本引导迁移</p></li>
+<li class="lf" data-t="freestyle 免微调扩散风格迁移"><div class="pmain"><a href="03_风格迁移_I2I翻译/FreeStyle.pdf">FreeStyle</a><span class="yr">2023</span><span class="cat">03 风格迁移</span></div><p class="pdesc">免微调扩散风格迁移</p></li>
+<li class="lf" data-t="deadiff_efficient_stylization_diffusion_model_with_disentangled_representations 解耦表征的高效风格化扩散"><div class="pmain"><a href="03_风格迁移_I2I翻译/DEADiff_Efficient_Stylization_Diffusion_Model_with_Disentangled_Representations.pdf">DEADiff_Efficient_Stylization_Diffusion_Model_with_Disentangled_Representations</a><span class="yr">2024</span><span class="cat">03 风格迁移</span></div><p class="pdesc">解耦表征的高效风格化扩散</p></li>
+<li class="lf" data-t="stylestudio 风格元素选择性控制"><div class="pmain"><a href="03_风格迁移_I2I翻译/StyleStudio.pdf">StyleStudio</a><span class="yr">2024</span><span class="cat">03 风格迁移</span></div><p class="pdesc">风格元素选择性控制</p></li>
+<li class="lf" data-t="training-free fourier phase diffusion for style transfer 频域相位操控风格迁移"><div class="pmain"><a href="03_风格迁移_I2I翻译/Training-free Fourier Phase Diffusion for Style Transfer.pdf">Training-free Fourier Phase Diffusion for Style Transfer</a><span class="yr">2024</span><span class="cat">03 风格迁移</span></div><p class="pdesc">频域相位操控风格迁移</p></li>
+<li class="lf" data-t="consislora enhancing content and style consistency for lora 风格迁移的内容-风格一致性"><div class="pmain"><a href="03_风格迁移_I2I翻译/ConsisLoRA Enhancing Content and Style Consistency for.pdf">ConsisLoRA Enhancing Content and Style Consistency for</a><span class="yr">2025</span><span class="cat">03 风格迁移</span></div><p class="pdesc">LoRA 风格迁移的内容-风格一致性</p></li>
+<li class="lf" data-t="sastd sastd（arxiv 长版）"><div class="pmain"><a href="03_风格迁移_I2I翻译/SASTD.pdf">SASTD</a><span class="yr">2025</span><span class="cat">03 风格迁移</span></div><p class="pdesc">SASTD（arXiv 长版）</p></li>
+<li class="lf" data-t="sastd_stepwise_attention_style_transfer_diffusion_cviu_2026 逐步注意力风格迁移扩散（cviu）"><div class="pmain"><a href="03_风格迁移_I2I翻译/SASTD_Stepwise_Attention_Style_Transfer_Diffusion_CVIU_2026.pdf">SASTD_Stepwise_Attention_Style_Transfer_Diffusion_CVIU_2026</a><span class="yr">2026</span><span class="cat">03 风格迁移</span></div><p class="pdesc">逐步注意力风格迁移扩散（CVIU）</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b4" style="--c:#dc2626">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>⑤ 扩散模型：从 DDPM 到可控生成</h2><span class="cnt">36 篇</span><span class="arr">▾</span></div>
+<div class="bsub">虚拟染色的技术底座。DDPM 奠基 → LDM 降本 → ControlNet 引入结构控制，理论侧与 Google 系列并行推进。</div><div class="groups">
+<div class="grp"><h3>奠基与图像合成</h3><ul class="leaf">
+<li class="lf" data-t="01_ddpm_英文原版 ddpm：扩散模型奠基之作"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/01_DDPM_英文原版.pdf">01_DDPM_英文原版</a><span class="yr">2020</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">DDPM：扩散模型奠基之作</p></li>
+<li class="lf" data-t="02_sr3_英文原版 sr3：图像到图像扩散修复/超分"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/02_SR3_英文原版.pdf">02_SR3_英文原版</a><span class="yr">2021</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">SR3：图像到图像扩散修复/超分</p></li>
+<li class="lf" data-t="03_cascaded_diffusion_英文原版 级联扩散生成高分辨率图像"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/03_Cascaded_Diffusion_英文原版.pdf">03_Cascaded_Diffusion_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">级联扩散生成高分辨率图像</p></li>
+<li class="lf" data-t="04_palette_英文原版 palette：图像到图像扩散翻译"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/04_Palette_英文原版.pdf">04_Palette_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">Palette：图像到图像扩散翻译</p></li>
+<li class="lf" data-t="05_classifier_free_guidance_英文原版 cfg：免分类器引导"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/05_Classifier_Free_Guidance_英文原版.pdf">05_Classifier_Free_Guidance_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">CFG：免分类器引导</p></li>
+<li class="lf" data-t="rombach_high-resolution_image_synthesis_with_latent_diffusion_models_cvpr_2022_paper(1) ldm/stable diffusion：潜空间扩散"><div class="pmain"><a href="02_扩散模型/Rombach_High-Resolution_Image_Synthesis_With_Latent_Diffusion_Models_CVPR_2022_paper(1).pdf">Rombach_High-Resolution_Image_Synthesis_With_Latent_Diffusion_Models_CVPR_2022_paper(1)</a><span class="yr">2022</span><span class="cat">02 扩散模型</span></div><p class="pdesc">LDM/Stable Diffusion：潜空间扩散</p></li>
+<li class="lf" data-t="sdx了 sdxl：高分辨率潜扩散改进"><div class="pmain"><a href="02_扩散模型/SDX了.pdf">SDX了</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">SDXL：高分辨率潜扩散改进</p></li>
+<li class="lf" data-t="英伟达扩散模型 pixeldit：像素空间扩散 transformer"><div class="pmain"><a href="02_扩散模型/英伟达扩散模型.pdf">英伟达扩散模型</a><span class="yr">2025</span><span class="cat">02 扩散模型</span></div><p class="pdesc">PixelDiT：像素空间扩散 Transformer</p></li>
+</ul></div>
+<div class="grp"><h3>多模态与文本生成</h3><ul class="leaf">
+<li class="lf" data-t="06_imagen_英文原版 imagen：t5 语义先验的文生图"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/06_Imagen_英文原版.pdf">06_Imagen_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">Imagen：T5 语义先验的文生图</p></li>
+<li class="lf" data-t="13_parti_英文原版 parti：自回归 + 图像 token"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/13_Parti_英文原版.pdf">13_Parti_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">Parti：自回归 + 图像 token</p></li>
+<li class="lf" data-t="17_dreamfusion_英文原版 dreamfusion：文本到 3d（sds）"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/17_DreamFusion_英文原版.pdf">17_DreamFusion_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">DreamFusion：文本到 3D（SDS）</p></li>
+<li class="lf" data-t="12_muse_英文原版 muse：掩码 token 并行生成"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/12_Muse_英文原版.pdf">12_Muse_英文原版</a><span class="yr">2023</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">Muse：掩码 token 并行生成</p></li>
+<li class="lf" data-t="blip-2_bootstrapping_language-image_pre-training blip-2：轻量桥接视觉与 llm"><div class="pmain"><a href="02_扩散模型/BLIP-2_Bootstrapping_Language-Image_Pre-training.pdf">BLIP-2_Bootstrapping_Language-Image_Pre-training</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">BLIP-2：轻量桥接视觉与 LLM</p></li>
+<li class="lf" data-t="lavis_technical_report lavis 语言-视觉库技术报告"><div class="pmain"><a href="02_扩散模型/LAVIS_technical_report.pdf">LAVIS_technical_report</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">LAVIS 语言-视觉库技术报告</p></li>
+<li class="lf" data-t="versatile diffusion text, images and variations all in one diffusion model 多模态统一扩散框架"><div class="pmain"><a href="02_扩散模型/Versatile Diffusion Text, Images and Variations All in One Diffusion Model.pdf">Versatile Diffusion Text, Images and Variations All in One Diffusion Model</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">多模态统一扩散框架</p></li>
+</ul></div>
+<div class="grp"><h3>可控生成（虚拟染色的关键）</h3><ul class="leaf">
+<li class="lf" data-t="08_prompt_to_prompt_英文原版 交叉注意力编辑"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/08_Prompt_to_Prompt_英文原版.pdf">08_Prompt_to_Prompt_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">交叉注意力编辑</p></li>
+<li class="lf" data-t="07_dreambooth_英文原版 dreambooth：主体定制生成"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/07_DreamBooth_英文原版.pdf">07_DreamBooth_英文原版</a><span class="yr">2022</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">DreamBooth：主体定制生成</p></li>
+<li class="lf" data-t="repaint_inpainting_using_denoising_diffusion_probabilistic_models repaint：扩散图像修复"><div class="pmain"><a href="02_扩散模型/RePaint_Inpainting_using_Denoising_Diffusion_Probabilistic_Models.pdf">RePaint_Inpainting_using_Denoising_Diffusion_Probabilistic_Models</a><span class="yr">2022</span><span class="cat">02 扩散模型</span></div><p class="pdesc">RePaint：扩散图像修复</p></li>
+<li class="lf" data-t="control controlnet：为扩散加结构控制"><div class="pmain"><a href="02_扩散模型/control.pdf">control</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">ControlNet：为扩散加结构控制</p></li>
+<li class="lf" data-t="09_imagen_editor_英文原版 imagen editor：修复式编辑"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/09_Imagen_Editor_英文原版.pdf">09_Imagen_Editor_英文原版</a><span class="yr">2023</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">Imagen Editor：修复式编辑</p></li>
+<li class="lf" data-t="masactrl 互自注意力的免训练编辑"><div class="pmain"><a href="02_扩散模型/MasaCtrl.pdf">MasaCtrl</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">互自注意力的免训练编辑</p></li>
+<li class="lf" data-t="anydoorzero-shot object-level image customization anydoor：零样本对象级定制"><div class="pmain"><a href="02_扩散模型/AnyDoorZero-shot Object-level Image Customization.pdf">AnyDoorZero-shot Object-level Image Customization</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">AnyDoor：零样本对象级定制</p></li>
+<li class="lf" data-t="无需训练的强结构约束 freecontrol：免训练结构控制"><div class="pmain"><a href="02_扩散模型/无需训练的强结构约束.pdf">无需训练的强结构约束</a><span class="yr">2024</span><span class="cat">02 扩散模型</span></div><p class="pdesc">FreeControl：免训练结构控制</p></li>
+<li class="lf" data-t="apt结构约束 解剖一致性的多对比 mr 合成"><div class="pmain"><a href="02_扩散模型/APT结构约束.pdf">APT结构约束</a><span class="yr">2025</span><span class="cat">02 扩散模型</span></div><p class="pdesc">解剖一致性的多对比 MR 合成</p></li>
+</ul></div>
+<div class="grp"><h3>个性化与对齐</h3><ul class="leaf">
+<li class="lf" data-t="14_styledrop_英文原版 styledrop：少样本风格微调"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/14_StyleDrop_英文原版.pdf">14_StyleDrop_英文原版</a><span class="yr">2023</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">StyleDrop：少样本风格微调</p></li>
+<li class="lf" data-t="ddpo_training_diffusion_models_with_reinforcement_learning ddpo：强化学习对齐扩散"><div class="pmain"><a href="02_扩散模型/DDPO_Training_Diffusion_Models_with_Reinforcement_Learning.pdf">DDPO_Training_Diffusion_Models_with_Reinforcement_Learning</a><span class="yr">2023</span><span class="cat">02 扩散模型</span></div><p class="pdesc">DDPO：强化学习对齐扩散</p></li>
+<li class="lf" data-t="15_rich_human_feedback_英文原版 人类反馈对齐图像生成"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/15_Rich_Human_Feedback_英文原版.pdf">15_Rich_Human_Feedback_英文原版</a><span class="yr">2023</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">人类反馈对齐图像生成</p></li>
+</ul></div>
+<div class="grp"><h3>理论与高效推理</h3><ul class="leaf">
+<li class="lf" data-t="10_mobilediffusion_英文原版 mobilediffusion：端侧 5 步生成"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/10_MobileDiffusion_英文原版.pdf">10_MobileDiffusion_英文原版</a><span class="yr">2023</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">MobileDiffusion：端侧 5 步生成</p></li>
+<li class="lf" data-t="11_score_smoothing_英文原版 分数平滑加速采样"><div class="pmain"><a href="02_扩散模型/Google扩散模型系列/11_Score_Smoothing_英文原版.pdf">11_Score_Smoothing_英文原版</a><span class="yr">2023</span><span class="cat">02 · Google 系列</span></div><p class="pdesc">分数平滑加速采样</p></li>
+<li class="lf" data-t="dinof 确定性归一化流先验的扩散"><div class="pmain"><a href="02_扩散模型/DiNof.pdf">DiNof</a><span class="yr">2024</span><span class="cat">02 扩散模型</span></div><p class="pdesc">确定性归一化流先验的扩散</p></li>
+<li class="lf" data-t="rae 表征自编码器 + 扩散 transformer"><div class="pmain"><a href="02_扩散模型/RAE.pdf">RAE</a><span class="yr">2024</span><span class="cat">02 扩散模型</span></div><p class="pdesc">表征自编码器 + 扩散 Transformer</p></li>
+<li class="lf" data-t="biflow 双向归一化流：数据 ↔ 噪声"><div class="pmain"><a href="02_扩散模型/BiFlow.pdf">BiFlow</a><span class="yr">2025</span><span class="cat">02 扩散模型</span></div><p class="pdesc">双向归一化流：数据 ↔ 噪声</p></li>
+<li class="lf" data-t="evodiff 熵感知方差优化推理"><div class="pmain"><a href="02_扩散模型/EvOdiff.pdf">EvOdiff</a><span class="yr">2025</span><span class="cat">02 扩散模型</span></div><p class="pdesc">熵感知方差优化推理</p></li>
+<li class="lf" data-t="jit 让扩散模型真正「去噪」（kaiming he）"><div class="pmain"><a href="02_扩散模型/JiT.pdf">JiT</a><span class="yr">2025</span><span class="cat">02 扩散模型</span></div><p class="pdesc">让扩散模型真正「去噪」（Kaiming He）</p></li>
+</ul></div>
+<div class="grp"><h3>医学扩散应用</h3><ul class="leaf">
+<li class="lf" data-t="multi-task diffusion models for medical image synthesis and segmentation 合成 + 分割一体化多任务扩散"><div class="pmain"><a href="02_扩散模型/Multi-Task Diffusion Models for Medical Image Synthesis and Segmentation.pdf">Multi-Task Diffusion Models for Medical Image Synthesis and Segmentation</a><span class="yr">2024</span><span class="cat">02 扩散模型</span></div><p class="pdesc">合成 + 分割一体化多任务扩散</p></li>
+<li class="lf" data-t="segdt 扩散模型的分割框架"><div class="pmain"><a href="05_医学分割_病理AI基础模型/SegDT.pdf">SegDT</a><span class="yr">2024</span><span class="cat">05 医学分割</span></div><p class="pdesc">扩散模型的分割框架</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b5" style="--c:#db2777">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>⑥ 虚拟染色主线（核心方向）</h2><span class="cnt">38 篇</span><span class="arr">▾</span></div>
+<div class="bsub">课题主线：H&amp;E ↔ IHC 的跨染色生成。从 Nature Comms 的深度学习转换与 GAN 时代起步，2024 起全面进入扩散模型时代；扩散侧依赖⑤的可控生成，模块侧依赖③的注意力改进。</div><div class="groups">
+<div class="grp"><h3>综述</h3><ul class="leaf">
+<li class="lf" data-t="虚拟染色中文综述1 虚拟染色中文综述"><div class="pmain"><a href="08_综述/虚拟染色中文综述1.pdf">虚拟染色中文综述1</a><span class="yr">2025</span><span class="cat">08 综述</span></div><p class="pdesc">虚拟染色中文综述</p></li>
+<li class="lf" data-t="虚拟染色英文综述 虚拟染色英文综述 i"><div class="pmain"><a href="08_综述/虚拟染色英文综述.pdf">虚拟染色英文综述</a><span class="cat">08 综述</span></div><p class="pdesc">虚拟染色英文综述 I</p></li>
+<li class="lf" data-t="虚拟染色英文综述2 虚拟染色英文综述 ii"><div class="pmain"><a href="08_综述/虚拟染色英文综述2.pdf">虚拟染色英文综述2</a><span class="cat">08 综述</span></div><p class="pdesc">虚拟染色英文综述 II</p></li>
+</ul></div>
+<div class="grp"><h3>早期：回归 / GAN / 归一化</h3><ul class="leaf">
+<li class="lf" data-t="s41467-021-25221-2 h&amp;e→特染深度学习转换（nature comms 里程碑）"><div class="pmain"><a href="01_虚拟染色/s41467-021-25221-2.pdf">s41467-021-25221-2</a><span class="yr">2021</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">H&amp;E→特染深度学习转换（Nature Comms 里程碑）</p></li>
+<li class="lf" data-t="stainnet 残差全卷积的染色转换网络"><div class="pmain"><a href="01_虚拟染色/StainNet.pdf">StainNet</a><span class="yr">2020</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">残差全卷积的染色转换网络</p></li>
+<li class="lf" data-t="histaugan_structure-preserving_multi-domain_stain_color_augmentation 结构保持的多域染色增强"><div class="pmain"><a href="01_虚拟染色/HistAuGAN_Structure-Preserving_Multi-Domain_Stain_Color_Augmentation.pdf">HistAuGAN_Structure-Preserving_Multi-Domain_Stain_Color_Augmentation</a><span class="yr">2020</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">结构保持的多域染色增强</p></li>
+<li class="lf" data-t="stain style transfer of histopathology images 染色风格迁移"><div class="pmain"><a href="01_虚拟染色/Stain Style Transfer of Histopathology Images.pdf">Stain Style Transfer of Histopathology Images</a><span class="yr">2021</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">染色风格迁移</p></li>
+</ul></div>
+<div class="grp"><h3>扩散时代</h3><ul class="leaf">
+<li class="lf" data-t="score-based diffusion model for unpaired virtual score-based 无配对虚拟染色（扩散先声）"><div class="pmain"><a href="01_虚拟染色/Score-based Diffusion Model for Unpaired Virtual.pdf">Score-based Diffusion Model for Unpaired Virtual</a><span class="yr">2022</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">score-based 无配对虚拟染色（扩散先声）</p></li>
+<li class="lf" data-t="digital staining with knowledge distillation 知识蒸馏的数字染色"><div class="pmain"><a href="01_虚拟染色/Digital Staining with Knowledge Distillation.pdf">Digital Staining with Knowledge Distillation</a><span class="yr">2023</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">知识蒸馏的数字染色</p></li>
+<li class="lf" data-t="stainexpert_a_unified_multi-expert_diffusion_framework_for_multi-target_pathological_stain_translation 多专家统一的 multi-target 染色翻译"><div class="pmain"><a href="01_虚拟染色/StainExpert_A_Unified_Multi-Expert_Diffusion_Framework_for_Multi-Target_Pathological_Stain_Translation.pdf">StainExpert_A_Unified_Multi-Expert_Diffusion_Framework_for_Multi-Target_Pathological_Stain_Translation</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">多专家统一的 multi-target 染色翻译</p></li>
+<li class="lf" data-t="stainfuser_controlling diffusion for faster neural stainfuser：controlnet 控制的快速虚拟染色"><div class="pmain"><a href="01_虚拟染色/StainFuser_Controlling Diffusion for Faster Neural.pdf">StainFuser_Controlling Diffusion for Faster Neural</a><span class="yr">2024</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">StainFuser：ControlNet 控制的快速虚拟染色</p></li>
+<li class="lf" data-t="histdist_histopathological_diffusion-based_stain_transfer histdist：病理扩散染色迁移"><div class="pmain"><a href="01_虚拟染色/HistDiST_Histopathological_Diffusion-based_Stain_Transfer.pdf">HistDiST_Histopathological_Diffusion-based_Stain_Transfer</a><span class="yr">2024</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">HistDiST：病理扩散染色迁移</p></li>
+<li class="lf" data-t="pst-diff_achieving_high-consistency_stain_transfer_by_diffusion_models_with_pathological_and_structural_constraints pst-diff：病理+结构双重约束"><div class="pmain"><a href="01_虚拟染色/PST-Diff_Achieving_High-Consistency_Stain_Transfer_by_Diffusion_Models_With_Pathological_and_Structural_Constraints.pdf">PST-Diff_Achieving_High-Consistency_Stain_Transfer_by_Diffusion_Models_With_Pathological_and_Structural_Constraints</a><span class="yr">2024</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">PST-Diff：病理+结构双重约束</p></li>
+<li class="lf" data-t="北京大学dust dust：统一扩散框架多域染色迁移（北大）"><div class="pmain"><a href="01_虚拟染色/北京大学DUST.pdf">北京大学DUST</a><span class="yr">2024</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">DUST：统一扩散框架多域染色迁移（北大）</p></li>
+<li class="lf" data-t="dual_contrastive_learning_unstained_skin_to_he_scientificreports_2024 双对比学习：未染皮肤 → h&amp;e"><div class="pmain"><a href="01_虚拟染色/Dual_Contrastive_Learning_Unstained_Skin_to_HE_ScientificReports_2024.pdf">Dual_Contrastive_Learning_Unstained_Skin_to_HE_ScientificReports_2024</a><span class="yr">2024</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">双对比学习：未染皮肤 → H&amp;E</p></li>
+<li class="lf" data-t="unpaired multi-domain stain transfer for kidney histopathological images 肾病理多域无配对染色迁移"><div class="pmain"><a href="01_虚拟染色/Unpaired Multi-Domain Stain Transfer for Kidney Histopathological Images.pdf">Unpaired Multi-Domain Stain Transfer for Kidney Histopathological Images</a><span class="yr">2022</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">肾病理多域无配对染色迁移</p></li>
+<li class="lf" data-t="unpaired multi-domain histopathology virtual staining using dual path 双路径无配对多域虚拟染色"><div class="pmain"><a href="01_虚拟染色/Unpaired Multi-Domain Histopathology Virtual Staining using Dual Path.pdf">Unpaired Multi-Domain Histopathology Virtual Staining using Dual Path</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">双路径无配对多域虚拟染色</p></li>
+<li class="lf" data-t="aqua aqua：跨模态显微图像转换"><div class="pmain"><a href="01_虚拟染色/AQuA.pdf">AQuA</a><span class="yr">2023</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">AQuA：跨模态显微图像转换</p></li>
+<li class="lf" data-t="hismmdm hismmdm：组织学多模态扩散"><div class="pmain"><a href="01_虚拟染色/HisMMDM.pdf">HisMMDM</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">HisMMDM：组织学多模态扩散</p></li>
+<li class="lf" data-t="agmdt agmdt：邻接引导的多域肾染色迁移"><div class="pmain"><a href="01_虚拟染色/AGMDT.pdf">AGMDT</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">AGMDT：邻接引导的多域肾染色迁移</p></li>
+<li class="lf" data-t="fpm2stain fpm2stain：无标记显微 → 染色"><div class="pmain"><a href="01_虚拟染色/FPM2Stain.pdf">FPM2Stain</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">FPM2Stain：无标记显微 → 染色</p></li>
+<li class="lf" data-t="staindiffuser staindiffuser 扩散染色"><div class="pmain"><a href="01_虚拟染色/STAINDIFFUSER.pdf">STAINDIFFUSER</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">StainDiffuser 扩散染色</p></li>
+<li class="lf" data-t="staindiff staindiff 染色扩散"><div class="pmain"><a href="01_虚拟染色/StainDiff.pdf">StainDiff</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">StainDiff 染色扩散</p></li>
+<li class="lf" data-t="stainbridge_2609.17090 stainbridge：跨模态染色桥接扩散"><div class="pmain"><a href="01_虚拟染色/StainBridge_2609.17090.pdf">StainBridge_2609.17090</a><span class="yr">2026</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">StainBridge：跨模态染色桥接扩散</p></li>
+<li class="lf" data-t="14966-aaai26.ohh-cv aaai26：marker 级条件扩散多重染色"><div class="pmain"><a href="01_虚拟染色/14966-AAAI26.OhH-CV.pdf">14966-AAAI26.OhH-CV</a><span class="yr">2026</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">AAAI26：marker 级条件扩散多重染色</p></li>
+<li class="lf" data-t="布朗桥扩散 布朗桥扩散：无标记组织超分虚拟染色（nature comms）"><div class="pmain"><a href="01_虚拟染色/布朗桥扩散.pdf">布朗桥扩散</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">布朗桥扩散：无标记组织超分虚拟染色（Nature Comms）</p></li>
+<li class="lf" data-t="virtual staining of label- free tissue in imaging 布朗桥虚拟染色 无标记组织成像虚拟染色"><div class="pmain"><a href="01_虚拟染色/Virtual staining of label- free tissue in imaging 布朗桥虚拟染色.pdf">Virtual staining of label- free tissue in imaging 布朗桥虚拟染色</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">无标记组织成像虚拟染色</p></li>
+<li class="lf" data-t="from pixels to pathologyrestoration diffusion for diagnostic-consistent virtual ihc 诊断一致的 ihc 恢复式扩散"><div class="pmain"><a href="01_虚拟染色/From pixels to pathologyRestoration diffusion for diagnostic-consistent virtual IHC.pdf">From pixels to pathologyRestoration diffusion for diagnostic-consistent virtual IHC</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">诊断一致的 IHC 恢复式扩散</p></li>
+<li class="lf" data-t="enerative ai for misalignment-resistant virtual staining to 抗错位的生成式虚拟染色"><div class="pmain"><a href="01_虚拟染色/enerative AI for Misalignment-Resistant Virtual Staining to.pdf">enerative AI for Misalignment-Resistant Virtual Staining to</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">抗错位的生成式虚拟染色</p></li>
+<li class="lf" data-t="vims virtual immunohistochemistry multiplex staining via vims：虚拟免疫组化多重染色"><div class="pmain"><a href="01_虚拟染色/VIMs Virtual Immunohistochemistry Multiplex staining via.pdf">VIMs Virtual Immunohistochemistry Multiplex staining via</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">VIMs：虚拟免疫组化多重染色</p></li>
+<li class="lf" data-t="优化扩散模型用于组织病理图像合成 扩散优化的病理图像合成"><div class="pmain"><a href="01_虚拟染色/优化扩散模型用于组织病理图像合成.pdf">优化扩散模型用于组织病理图像合成</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">扩散优化的病理图像合成</p></li>
+<li class="lf" data-t="semi_morph 半监督形态学引导染色"><div class="pmain"><a href="01_虚拟染色/semi_morph.pdf">semi_morph</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">半监督形态学引导染色</p></li>
+<li class="lf" data-t="bhosale_pathdiff_histopathology_image_synthesis_with_unpaired_text_and_mask_conditions_iccv_2025_paper pathdiff：文本+掩码条件的病理图像合成（iccv）"><div class="pmain"><a href="05_医学分割_病理AI基础模型/Bhosale_PathDiff_Histopathology_Image_Synthesis_with_Unpaired_Text_and_Mask_Conditions_ICCV_2025_paper.pdf">Bhosale_PathDiff_Histopathology_Image_Synthesis_with_Unpaired_Text_and_Mask_Conditions_ICCV_2025_paper</a><span class="yr">2025</span><span class="cat">05 医学分割</span></div><p class="pdesc">PathDiff：文本+掩码条件的病理图像合成（ICCV）</p></li>
+</ul></div>
+<div class="grp"><h3>染色归一化与颜色迁移</h3><ul class="leaf">
+<li class="lf" data-t="adaptive stain normalization for cross-domain 跨域自适应染色归一化"><div class="pmain"><a href="01_虚拟染色/Adaptive Stain Normalization for Cross-Domain.pdf">Adaptive Stain Normalization for Cross-Domain</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">跨域自适应染色归一化</p></li>
+<li class="lf" data-t="structure-preserving color normalization and sparse结构保留颜色归一化 稀疏表示的染色归一化"><div class="pmain"><a href="01_虚拟染色/Structure-Preserving Color Normalization and Sparse结构保留颜色归一化.pdf">Structure-Preserving Color Normalization and Sparse结构保留颜色归一化</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">稀疏表示的染色归一化</p></li>
+<li class="lf" data-t="染色归一化的一个论文是国外的 染色归一化方法"><div class="pmain"><a href="01_虚拟染色/染色归一化的一个论文是国外的.pdf">染色归一化的一个论文是国外的</a><span class="cat">01 虚拟染色</span></div><p class="pdesc">染色归一化方法</p></li>
+<li class="lf" data-t="deep learning-based color transfer biomedical imaging technology 生物医学成像颜色迁移"><div class="pmain"><a href="01_虚拟染色/Deep learning-based color transfer biomedical imaging technology.pdf">Deep learning-based color transfer biomedical imaging technology</a><span class="yr">2024</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">生物医学成像颜色迁移</p></li>
+</ul></div>
+<div class="grp"><h3>评估与可信性</h3><ul class="leaf">
+<li class="lf" data-t="hallucination_detection_in_virtual_tissue_staining_naturebme_2025 虚拟染色幻觉检测（nature bme）"><div class="pmain"><a href="01_虚拟染色/Hallucination_Detection_in_Virtual_Tissue_Staining_NatureBME_2025.pdf">Hallucination_Detection_in_Virtual_Tissue_Staining_NatureBME_2025</a><span class="yr">2025</span><span class="cat">01 虚拟染色</span></div><p class="pdesc">虚拟染色幻觉检测（Nature BME）</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b7" style="--c:#0891b2">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>⑦ Mamba 与表征学习（新架构）</h2><span class="cnt">9 篇</span><span class="arr">▾</span></div>
+<div class="bsub">状态空间模型与自监督表征的新一代骨干，可能成为下一代分割/染色网络的引擎。</div><div class="groups">
+<div class="grp"><h3>状态空间模型</h3><ul class="leaf">
+<li class="lf" data-t="mamba mamba：线性时间 ssm"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/mamba.pdf">mamba</a><span class="yr">2023</span><span class="cat">06 通用架构</span></div><p class="pdesc">Mamba：线性时间 SSM</p></li>
+<li class="lf" data-t="mamba2 mamba-2：ssd 统一框架"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/Mamba2.pdf">Mamba2</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">Mamba-2：SSD 统一框架</p></li>
+<li class="lf" data-t="vision_mamba vim：双向 ssm 视觉表征"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/vision_mamba.pdf">vision_mamba</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">Vim：双向 SSM 视觉表征</p></li>
+<li class="lf" data-t="2401.09417 vision mamba（arxiv 版）"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/2401.09417.pdf">2401.09417</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">Vision Mamba（arXiv 版）</p></li>
+<li class="lf" data-t="graph_mamba graph mamba"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/Graph_mamba.pdf">Graph_mamba</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">Graph Mamba</p></li>
+<li class="lf" data-t="scsegambalightweight structure-aware vision mamba for crack 结构感知轻量视觉 mamba（裂缝）"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/SCSegambaLightweight Structure-Aware Vision Mamba for Crack.pdf">SCSegambaLightweight Structure-Aware Vision Mamba for Crack</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">结构感知轻量视觉 Mamba（裂缝）</p></li>
+<li class="lf" data-t="xlstm xlstm：扩展 lstm 再战 transformer"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/xLSTM.pdf">xLSTM</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">xLSTM：扩展 LSTM 再战 Transformer</p></li>
+</ul></div>
+<div class="grp"><h3>表征学习</h3><ul class="leaf">
+<li class="lf" data-t="deconstructing denoising diffusion models for self-supervised learning 拆解扩散模型做自监督学习"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/Deconstructing Denoising Diffusion Models for Self-Supervised Learning.pdf">Deconstructing Denoising Diffusion Models for Self-Supervised Learning</a><span class="yr">2024</span><span class="cat">06 通用架构</span></div><p class="pdesc">拆解扩散模型做自监督学习</p></li>
+<li class="lf" data-t="visual tokenizers 视觉 tokenizer 的可扩展预训练"><div class="pmain"><a href="06_通用架构_Mamba与表征学习/Visual Tokenizers.pdf">Visual Tokenizers</a><span class="yr">2025</span><span class="cat">06 通用架构</span></div><p class="pdesc">视觉 tokenizer 的可扩展预训练</p></li>
+</ul></div>
+</div></section>
+<section class="branch" id="b8" style="--c:#6b7280">
+<div class="bhead" onclick="tg(this)"><span class="dot"></span><h2>⑧ 其它领域</h2><span class="cnt">5 篇</span><span class="arr">▾</span></div>
+<div class="bsub">跨领域涉猎：认知诊断、心理测量与基础数学。</div><div class="groups">
+<div class="grp"><h3>杂项</h3><ul class="leaf">
+<li class="lf" data-t="neuralcd_interpretable_cognitive_diagnosis_with_neural_network 神经网络认知诊断"><div class="pmain"><a href="09_其它论文/NeuralCD_Interpretable_Cognitive_Diagnosis_with_Neural_Network.pdf">NeuralCD_Interpretable_Cognitive_Diagnosis_with_Neural_Network</a><span class="yr">2021</span><span class="cat">09 其它</span></div><p class="pdesc">神经网络认知诊断</p></li>
+<li class="lf" data-t="多维项目反应理论：参数估计及其在心理测验中的应用 多维 irt 参数估计"><div class="pmain"><a href="09_其它论文/多维项目反应理论：参数估计及其在心理测验中的应用.pdf">多维项目反应理论：参数估计及其在心理测验中的应用</a><span class="cat">09 其它</span></div><p class="pdesc">多维 IRT 参数估计</p></li>
+<li class="lf" data-t="nonparametric_inference_for_location_parameters_via_frchet_functions fréchet 函数非参数推断"><div class="pmain"><a href="09_其它论文/Nonparametric_Inference_for_Location_Parameters_via_Frchet_Functions.pdf">Nonparametric_Inference_for_Location_Parameters_via_Frchet_Functions</a><span class="yr">2025</span><span class="cat">09 其它</span></div><p class="pdesc">Fréchet 函数非参数推断</p></li>
+<li class="lf" data-t="2511.10973v1 weinstein 拉格朗日管状邻域半径下界（数学）"><div class="pmain"><a href="09_其它论文/2511.10973v1.pdf">2511.10973v1</a><span class="yr">2025</span><span class="cat">09 其它</span></div><p class="pdesc">Weinstein 拉格朗日管状邻域半径下界（数学）</p></li>
+<li class="lf" data-t="卧槽啊求你了这个是不是有用的啊 computers &amp; graphics 2024 论文"><div class="pmain"><a href="09_其它论文/卧槽啊求你了这个是不是有用的啊.pdf">卧槽啊求你了这个是不是有用的啊</a><span class="yr">2024</span><span class="cat">09 其它</span></div><p class="pdesc">Computers &amp; Graphics 2024 论文</p></li>
+</ul></div>
+</div></section>
+<footer>生成于 2026-11-17 · 共 158 篇 · 点击论文标题打开本地 PDF · 搜索框支持标题与摘要关键词过滤</footer>
+</div><script>
+function tg(h){h.parentElement.classList.toggle('closed')}
+var q=document.getElementById('q'),hit=document.getElementById('hit');
+q.addEventListener('input',function(){
+ var v=q.value.trim().toLowerCase(),n=0;
+ document.querySelectorAll('.branch').forEach(function(b){
+  var bn=0;
+  b.querySelectorAll('li.lf').forEach(function(li){
+   var ok=!v||li.dataset.t.indexOf(v)>=0;
+   li.classList.toggle('hidden',!ok);
+   if(ok){bn++;if(v){li.querySelectorAll('.pmain a').forEach(function(a){
+     var t=a.textContent;var i=t.toLowerCase().indexOf(v);
+     a.innerHTML=i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+v.length)+'</mark>'+t.slice(i+v.length);});}
+   else{li.querySelectorAll('.pmain a').forEach(function(a){a.innerHTML=a.textContent;});}
+  }});
+  b.classList.toggle('hidden',bn===0);
+  if(v&&bn>0)b.classList.remove('closed');
+  n+=bn;
+ });
+ hit.textContent=v?('匹配 '+n+' 篇'):'';
+});
+</script></body></html>
