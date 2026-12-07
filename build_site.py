@@ -227,54 +227,28 @@ def article_list(items, prefix="", show_tags=True):
 # ------------------------------------------------------------------ 首页（简历）
 def page_home(arts, notes, survey_n, paper_n):
     projects = get("timeline", [])
-    cards = []
-    for i, project in enumerate(projects, 1):
-        tags = ["虚拟染色", "生成模型", "实验分析"] if i == 1 else ["病理图像", "条件生成", "图像分割"]
-        cards.append(f"""
-        <article class="project-card project-card-{i}">
-          <div class="project-card-top"><span class="project-number">0{i} / RESEARCH</span><span class="project-arrow" aria-hidden="true">↗</span></div>
-          <div class="project-card-content">
-            <p class="project-date">{esc(project.get("when"))}</p>
-            <h3><a href="{esc(project.get("url"))}">{esc(project.get("title"))}</a></h3>
-            <p class="project-description">{esc(project.get("note"))}</p>
-            <div class="project-tags">{''.join(f'<span>{esc(tag)}</span>' for tag in tags)}</div>
-          </div>
+    rows = []
+    for project in projects:
+        rows.append(f"""
+        <article class="experience-row">
+          <p class="experience-date">{esc(project.get("when"))}</p>
+          <div><h3><a href="{esc(project.get("url"))}">{esc(project.get("title"))} <span aria-hidden="true">↗</span></a></h3>
+          <p>{esc(project.get("note"))}</p><a class="detail-link" href="{esc(project.get("url"))}">查看项目记录 →</a></div>
         </article>""")
-    statement = "".join(f'<p>{esc(p)}</p>' for p in get("statement", []))
     body = f"""
 <main class="home-main">
-  <section class="home-hero" aria-labelledby="home-title">
-    <div class="home-hero-content">
-      <p class="home-eyebrow">PERSONAL HOMEPAGE</p>
-      <h1 id="home-title">{esc(NAME)}</h1>
-      <p class="home-lede">太原理工大学 · 人工智能专业本科生<br>研究兴趣：生成模型、医学图像与虚拟染色</p>
-      <div class="home-actions"><a class="home-btn home-btn-primary" href="#projects">研究经历 <span aria-hidden="true">↓</span></a><a class="home-btn home-btn-secondary" href="mailto:{esc(get("email"))}">邮件联系 <span aria-hidden="true">↗</span></a></div>
-    </div>
-    <aside class="home-hero-art" aria-label="当前研究方向">
-      <p class="focus-label">当前关注</p>
-      <h2>病理图像虚拟染色</h2>
-      <p>围绕非严格配对切片中的结构保持与染色表达，开展文献阅读、基线复现和实验分析。</p>
-      <a href="he-ihc.html">查看研究记录 →</a>
-    </aside>
+  <header class="intro">
+    <div><p class="intro-label">个人主页 / PERSONAL PAGE</p><h1>{esc(NAME)}</h1><p class="intro-meta">太原理工大学 · 人工智能专业本科生</p></div>
+    <div class="intro-contact"><a href="mailto:{esc(get("email"))}">{esc(get("email"))}</a><a href="https://github.com/xu2388">GitHub ↗</a></div>
+  </header>
+  <section class="home-section" id="projects">
+    <div class="section-heading"><h2>科研经历</h2><span>Research experience</span></div>
+    <div class="experience-list">{''.join(rows)}</div>
   </section>
-  <div class="home-strip"><span>RESEARCH INTERESTS</span><p>生成模型 <i>✳</i> 条件生成 <i>✳</i> 医学图像 <i>✳</i> 虚拟染色</p></div>
-  <section class="home-section home-about" id="about">
-    <div class="home-section-label"><span>01 / ABOUT</span><h2>关于我</h2></div>
-    <div class="home-about-text">{statement}<a class="text-link" href="research.html">了解研究方向 <span aria-hidden="true">↗</span></a></div>
+  <section class="home-section" id="records">
+    <div class="section-heading"><h2>学习与研究记录</h2><span>Notes &amp; practice</span></div>
+    <div class="record-list"><a href="process.html"><strong>研究路径与实验分析</strong><span>实验观察与阶段判断 ↗</span></a><a href="articles/list-readings.html"><strong>论文阅读</strong><span>论文笔记与方法梳理 ↗</span></a><a href="https://github.com/xu2388"><strong>代码与实践</strong><span>GitHub 项目 ↗</span></a></div>
   </section>
-  <section class="home-section home-projects" id="projects">
-    <div class="home-section-heading"><div><p class="home-kicker">RESEARCH EXPERIENCE</p><h2>研究经历</h2></div><p>项目介绍、参与工作与阶段性记录。</p></div>
-    <div class="project-grid">{''.join(cards)}</div>
-  </section>
-  <section class="home-section home-explore" id="explore">
-    <div class="home-section-heading"><div><p class="home-kicker">RESEARCH NOTES</p><h2>学习与研究记录</h2></div><p>实验分析、论文笔记与代码。</p></div>
-    <div class="explore-list">
-      <a href="process.html"><span>01</span><strong>研究路径与失败分析</strong><small>实验观察与判断</small><b aria-hidden="true">↗</b></a>
-      <a href="articles/list-readings.html"><span>02</span><strong>论文阅读</strong><small>方法、局限与研究关联</small><b aria-hidden="true">↗</b></a>
-      <a href="https://github.com/xu2388"><span>03</span><strong>GitHub</strong><small>代码与技术实践</small><b aria-hidden="true">↗</b></a>
-    </div>
-  </section>
-  <section class="home-contact"><p class="home-kicker">CONTACT</p><h2>联系方式</h2><p>欢迎通过邮件联系。</p><a class="home-btn home-btn-primary" href="mailto:{esc(get("email"))}">{esc(get("email"))} <span aria-hidden="true">↗</span></a></section>
 </main>
 """
     page = shell(f"{NAME} · 生成模型与医学图像", body, "", None, "home-page", f"{NAME}，太原理工大学人工智能专业本科生，研究生成模型与医学图像虚拟染色。")
