@@ -245,18 +245,17 @@ def page_home(arts, notes, survey_n, paper_n):
 <main class="home-main">
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero-content">
-      <p class="home-eyebrow"><span class="status-dot"></span> PERSONAL RESEARCH HOMEPAGE</p>
-      <p class="home-greeting">你好，我是 <span>{esc(NAME)}</span></p>
-      <h1 id="home-title">用生成模型，<br><em>探索医学图像。</em></h1>
-      <p class="home-lede">太原理工大学 · 人工智能专业本科生<br>关注生成模型、病理图像与虚拟染色。</p>
-      <div class="home-actions"><a class="home-btn home-btn-primary" href="#projects">查看研究项目 <span aria-hidden="true">↘</span></a><a class="home-btn home-btn-secondary" href="mailto:{esc(get("email"))}">联系我 <span aria-hidden="true">↗</span></a></div>
+      <p class="home-eyebrow">PERSONAL HOMEPAGE</p>
+      <h1 id="home-title">{esc(NAME)}</h1>
+      <p class="home-lede">太原理工大学 · 人工智能专业本科生<br>研究兴趣：生成模型、医学图像与虚拟染色</p>
+      <div class="home-actions"><a class="home-btn home-btn-primary" href="#projects">研究经历 <span aria-hidden="true">↓</span></a><a class="home-btn home-btn-secondary" href="mailto:{esc(get("email"))}">邮件联系 <span aria-hidden="true">↗</span></a></div>
     </div>
-    <div class="home-hero-art" aria-hidden="true">
-      <div class="art-grid"></div><div class="art-orbit art-orbit-one"></div><div class="art-orbit art-orbit-two"></div>
-      <div class="art-core"><span>H&amp;E</span><b>→</b><span>IHC</span></div>
-      <div class="art-note art-note-top">GENERATION<br><strong>条件生成</strong></div><div class="art-note art-note-bottom">RESEARCH FOCUS<br><strong>医学图像 · 虚拟染色</strong></div>
-      <span class="art-index">01 / 02</span>
-    </div>
+    <aside class="home-hero-art" aria-label="当前研究方向">
+      <p class="focus-label">当前关注</p>
+      <h2>病理图像虚拟染色</h2>
+      <p>围绕非严格配对切片中的结构保持与染色表达，开展文献阅读、基线复现和实验分析。</p>
+      <a href="he-ihc.html">查看研究记录 →</a>
+    </aside>
   </section>
   <div class="home-strip"><span>RESEARCH INTERESTS</span><p>生成模型 <i>✳</i> 条件生成 <i>✳</i> 医学图像 <i>✳</i> 虚拟染色</p></div>
   <section class="home-section home-about" id="about">
@@ -264,18 +263,18 @@ def page_home(arts, notes, survey_n, paper_n):
     <div class="home-about-text">{statement}<a class="text-link" href="research.html">了解研究方向 <span aria-hidden="true">↗</span></a></div>
   </section>
   <section class="home-section home-projects" id="projects">
-    <div class="home-section-heading"><div><p class="home-kicker">02 / SELECTED RESEARCH</p><h2>精选研究<span>.</span></h2></div><p>从问题出发，以实验与分析推进研究。</p></div>
+    <div class="home-section-heading"><div><p class="home-kicker">RESEARCH EXPERIENCE</p><h2>研究经历</h2></div><p>项目介绍、参与工作与阶段性记录。</p></div>
     <div class="project-grid">{''.join(cards)}</div>
   </section>
   <section class="home-section home-explore" id="explore">
-    <div class="home-section-heading"><div><p class="home-kicker">03 / EXPLORE</p><h2>研究之外，<br>继续深入<span>.</span></h2></div><p>项目过程、论文阅读与代码都在这里。</p></div>
+    <div class="home-section-heading"><div><p class="home-kicker">RESEARCH NOTES</p><h2>学习与研究记录</h2></div><p>实验分析、论文笔记与代码。</p></div>
     <div class="explore-list">
       <a href="process.html"><span>01</span><strong>研究路径与失败分析</strong><small>实验观察与判断</small><b aria-hidden="true">↗</b></a>
       <a href="articles/list-readings.html"><span>02</span><strong>论文阅读</strong><small>方法、局限与研究关联</small><b aria-hidden="true">↗</b></a>
       <a href="https://github.com/xu2388"><span>03</span><strong>GitHub</strong><small>代码与技术实践</small><b aria-hidden="true">↗</b></a>
     </div>
   </section>
-  <section class="home-contact"><p class="home-kicker">GET IN TOUCH</p><h2>让我们聊聊研究<span>.</span></h2><p>欢迎通过邮件交流生成模型与医学图像。</p><a class="home-btn home-btn-primary" href="mailto:{esc(get("email"))}">{esc(get("email"))} <span aria-hidden="true">↗</span></a></section>
+  <section class="home-contact"><p class="home-kicker">CONTACT</p><h2>联系方式</h2><p>欢迎通过邮件联系。</p><a class="home-btn home-btn-primary" href="mailto:{esc(get("email"))}">{esc(get("email"))} <span aria-hidden="true">↗</span></a></section>
 </main>
 """
     page = shell(f"{NAME} · 生成模型与医学图像", body, "", None, "home-page", f"{NAME}，太原理工大学人工智能专业本科生，研究生成模型与医学图像虚拟染色。")
