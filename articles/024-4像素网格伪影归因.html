@@ -4,20 +4,20 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>4 像素网格：一条伪影的完整归因链</title>
-<meta name="description" content="生成图上的竖向条纹，经七步排除实验归因于解码器两次 2× 上采样叠加产生的固定 4×4 块：主频恒为 0.25 cycles/px，块周期在 128/256/512/1024 输入下恒为 4.00 px。常量输入无条纹、输入各向同性（方向比 0.84–1.00）、第一层竖横增益逐位相同（1.144/1.144）、三图列残差相关 0.773/0.787/0.787。根因钉死之后，修复方案（resize-convolution 上采样）与统计纪律（占比 ≠ 绝对能量）也已就位，对照续训验证进行中。" />
+<meta name="description" content="生成图竖纹的频率和排除实验指向解码器上采样网格；算子替换的对照验证尚未完成，具体成因仍待确认。" />
 <link rel="stylesheet" href="../assets/style.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" />
 <script id="meta" type="application/json">
-{"title":"4 像素网格：一条伪影的完整归因链","date":"2026-10-27","tags":["虚拟染色", "GAN", "伪影归因", "频域分析", "PSPStain"],"category":"研究","summary":"生成图上的竖向条纹，经七步排除实验归因于解码器两次 2× 上采样叠加产生的固定 4×4 块：主频恒为 0.25 cycles/px，块周期在 128/256/512/1024 输入下恒为 4.00 px。常量输入无条纹、输入各向同性（方向比 0.84–1.00）、第一层竖横增益逐位相同（1.144/1.144）、三图列残差相关 0.773/0.787/0.787。根因钉死之后，修复方案（resize-convolution 上采样）与统计纪律（占比 ≠ 绝对能量）也已就位，对照续训验证进行中。"}
+{"title":"4 像素网格：一条伪影的完整归因链","date":"2026-10-27","tags":["虚拟染色", "GAN", "伪影归因", "频域分析", "PSPStain"],"category":"研究","summary":"生成图竖纹的频率和排除实验指向解码器上采样网格；算子替换的对照验证尚未完成，具体成因仍待确认。"}
 </script>
 <script id="theme-init">try{var t=localStorage.getItem("theme");if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html">hua</a>
+    <a class="brand" href="../index.html">徐冠华</a>
     <nav class="topnav"><a class="active" href="../research.html">研究</a><a href="../writing.html">写作</a><a href="../notes.html">笔记</a><a href="../archive.html">索引</a></nav>
     <button class="nav-btn" type="button" aria-label="打开导航" aria-expanded="false">目录</button>
   </div>
@@ -25,7 +25,7 @@
 <article class="article">
 <h1>4 像素网格：一条伪影的完整归因链</h1>
 <div class="meta">写于 2026-10-27 · 研究记录</div>
-<blockquote>一句话结论：竖纹不是数据问题、不是预处理问题、不是架构的方向偏好——它是解码器两次 2× 转置卷积叠加出的固定 4 像素网格，2 通道训练把官方架构固有的 0.25 cycles/px 模式从 17.2% 放大到 48.7%。素材出处：会话《棋盘格伪影成因分析》（2026-10-13）、《GAN 伪影解决方案》（2026-10-15）、《扩散生成染色浓度》诊断段（2026-10-16/17）。</blockquote>
+<blockquote>当前判断：竖纹的 4 像素周期与解码器上采样网格相符，排除实验也支持这一方向；算子替换的对照验证仍在进行，尚不能排除其他原因。下文保留当时的分析和原始判断。</blockquote>
 <h2>一、问题</h2>
 <p>2026 年 10 月，2 通道浓度版 PSPStain 的生成图上出现稳定的竖向条纹。要解决它，先要知道它是什么——这决定了后面所有实验的设计。起点是一个很朴素的问题（出处：会话《棋盘格伪影成因分析》第 1 轮）：</p>
 <blockquote>棋盘格伪影的出现，是问题相关的还是结构相关的？</blockquote>
@@ -94,7 +94,7 @@
 <p>一句话版本：归因链的每一步都对应一个假设的死刑判决，判决依据是可以复现的数字，而不是视觉效果。</p>
 <a class="back-link" href="list-research.html">← 返回研究记录</a>
 </article>
-<footer class="site-footer"><div class="wrap"><span>hua · 2024—2026 · 研究档案</span><span><a href="../archive.html">索引</a> · 纯静态 · GitHub Pages</span></div></footer>
+<footer class="site-footer"><div class="wrap"><span>徐冠华 · 2024—2026 · 研究档案</span><span><a href="../archive.html">索引</a> · 纯静态 · GitHub Pages</span></div></footer>
 <script src="../assets/blog.js" defer></script>
 </body>
 </html>

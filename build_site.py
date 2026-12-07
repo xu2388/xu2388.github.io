@@ -218,7 +218,7 @@ def article_list(items, prefix="", show_tags=True):
         date = f'<span class="date">{it["date"]}</span>' if it.get("date") and not it.get("nodate") else ""
         out.append(
             f'<li><a href="{prefix}{it["url"]}">{esc(it["title"])}</a>{date}'
-            f'{tags}<span class="desc">{esc(it.get("summary", ""))}</span></li>'
+            f'{tags}<span class="desc">{esc(clip(it.get("summary", ""), 120))}</span></li>'
         )
     out.append("</ul>")
     return "\n".join(out)
@@ -226,164 +226,60 @@ def article_list(items, prefix="", show_tags=True):
 
 # ------------------------------------------------------------------ 首页（简历）
 def page_home(arts, notes, survey_n, paper_n):
-    research = [a for a in arts if a["category"] == "研究"]
-    readings = [a for a in research if "论文精读" in a["tags"]]
-    course_notes = [n for n in notes if n["subject"] != RESEARCH_SUBJECT]
-    essays = [a for a in arts if a["category"] == "随笔"]
-    tutorials = [a for a in arts if a["category"] == "学习笔记"]
-
-    # 首屏：姓名 + 右侧联系方式（空字段不渲染）
-    contact = []
-    if get("place"):
-        contact.append(f'<span>{esc(get("place"))}</span>')
-    if get("email"):
-        contact.append(f'<a href="mailto:{esc(get("email"))}">{esc(get("email"))}</a>')
-    if get("github"):
-        contact.append(f'<a href="{esc(get("github"))}" rel="me">GitHub</a>')
-    csdn_home = (get("csdn", {}) or {}).get("home")
-    if csdn_home:
-        contact.append(f'<a href="{esc(csdn_home)}" rel="me">CSDN</a>')
-    contact.append('<a class="no-print" href="#" onclick="window.print();return false">PDF</a>')
-
-    role_line = " · ".join(x for x in (ROLE, FIELD) if x)
-
-    # 自述
-    statement = "".join(f"<p>{p}</p>" for p in get("statement", []))
-
-    # 研究经历：做了什么 + 产出了什么（简历要的是证据，不是结论）
-    log = []
-    for t in get("timeline", []):
-        out = t.get("out", "")
-        out_html = f'<p class="out"><span>产出</span>{esc(out)}</p>' if out else ""
-        log.append(
-            f'<li><span class="when">{esc(t.get("when", ""))}</span>'
-            f'<div><h3><a href="{esc(t.get("url", ""))}">{esc(t.get("title", ""))}</a></h3>'
-            f'<p>{esc(t.get("note", ""))}</p>{out_html}</div></li>'
-        )
-
-    # 学习经历：课程 → 产出的映射，只留能指到具体笔记的行（简历要证据，不要课表）
-    by_subject = {}
-    for n in course_notes:
-        by_subject.setdefault(n["subject"], []).append(n)
-    study_rows = []
-    for course, output, subject in get("study_map", []):
-        study_rows.append(
-            f'<div><dt><a href="subject/{subject_slug(subject)}.html">{esc(course)}</a></dt>'
-            f'<dd>{esc(output)}</dd></div>'
-        )
-
-    # 技能：一行内联，不占整块（四块变三块 + 一行，版面才松得开）
-    skills_inline = "　·　".join(
-        f'<b>{esc(k)}</b>　{esc(v)}' for k, v in get("skills", [])
-    )
-
-    # 教育（org 留空则整段不出现）
-    edu = ""
-    if get("org"):
-        edu = f"""
-<section class="cv-sec">
-  <h2 class="cv-label">教育</h2>
-  <dl class="kv"><div><dt>{esc(ROLE)}</dt><dd>{esc(get("org"))}</dd></div></dl>
-</section>"""
-
-    # 写作（随笔在前，教程在后）
-    wl = []
-    for a in (essays + tutorials)[:3]:
-        kind = "随笔" if a["category"] == "随笔" else "教程"
-        wl.append(f'<li><a href="{a["url"]}">{esc(a["title"])}</a>'
-                  f'<span class="k">{kind}</span><p>{esc(clip(a["summary"], 44))}</p></li>')
-
-    # 全部内容：把数量当排版元素
-    figs = [
-        ("research.html", len(research), "研究记录"),
-        ("articles/survey-catalog.html", survey_n, "调研档案"),
-        ("notes.html", len(course_notes), "课程笔记"),
-        ("articles/list-readings.html", len(readings), "论文精读"),
-    ]
-    fig_html = "".join(
-        f'<li><a href="{href}"><b>{n}</b><span>{label}</span></a></li>'
-        for href, n, label in figs
-    )
-    total = len(arts) + len(notes)
-
-    # 站外：CSDN 代表作（手写清单，未完结的明确标注）+ 最近文章（抓取的清单）
-    csdn = load_csdn()
-    works_html = ""
-    works = get("csdn_works", [])
-    if works:
-        lis = "".join(
-            f'<li><a href="{esc(w.get("url", ""))}" rel="noopener">{esc(w.get("title", ""))}</a>'
-            + ('' if w.get("done") else '<span class="st">未完结</span>')
-            for w in works
-        )
-        works_html = f'<p class="cv-label csdn-works-label">CSDN 在写与已完成</p><ul class="csdn-works">{lis}</ul>'
-    csdn_cell = ""
-    if csdn.get("articles") or works_html:
-        # no-print：纸面简历不需要文章列表，联系方式里已印出 CSDN 地址
-        csdn_cell = f"""
-    <section class="gcell gcell-fill no-print">
-      <h2 class="cv-label">站外</h2>
-      {works_html}
-      {csdn_block(csdn) if csdn.get("articles") else ""}
-    </section>"""
-
+    projects = get("timeline", [])
+    cards = []
+    for i, project in enumerate(projects, 1):
+        tags = ["虚拟染色", "生成模型", "实验分析"] if i == 1 else ["病理图像", "条件生成", "图像分割"]
+        cards.append(f"""
+        <article class="project-card project-card-{i}">
+          <div class="project-card-top"><span class="project-number">0{i} / RESEARCH</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+          <div class="project-card-content">
+            <p class="project-date">{esc(project.get("when"))}</p>
+            <h3><a href="{esc(project.get("url"))}">{esc(project.get("title"))}</a></h3>
+            <p class="project-description">{esc(project.get("note"))}</p>
+            <div class="project-tags">{''.join(f'<span>{esc(tag)}</span>' for tag in tags)}</div>
+          </div>
+        </article>""")
+    statement = "".join(f'<p>{esc(p)}</p>' for p in get("statement", []))
     body = f"""
-<main class="cv">
-  <header class="cv-hero">
-    <div class="cv-id">
-      <h1 class="cv-name">{esc(NAME)}</h1>
-      <p class="cv-role">{esc(role_line)}</p>
+<main class="home-main">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-content">
+      <p class="home-eyebrow"><span class="status-dot"></span> PERSONAL RESEARCH HOMEPAGE</p>
+      <p class="home-greeting">你好，我是 <span>{esc(NAME)}</span></p>
+      <h1 id="home-title">用生成模型，<br><em>探索医学图像。</em></h1>
+      <p class="home-lede">太原理工大学 · 人工智能专业本科生<br>关注生成模型、病理图像与虚拟染色。</p>
+      <div class="home-actions"><a class="home-btn home-btn-primary" href="#projects">查看研究项目 <span aria-hidden="true">↘</span></a><a class="home-btn home-btn-secondary" href="mailto:{esc(get("email"))}">联系我 <span aria-hidden="true">↗</span></a></div>
     </div>
-    <div class="cv-contact">{"<i>·</i>".join(contact)}</div>
-  </header>
-
-  <section class="cv-sec cv-sec-first">
-    <h2 class="cv-label">自述</h2>
-    <div class="cv-statement">
-      {statement}
+    <div class="home-hero-art" aria-hidden="true">
+      <div class="art-grid"></div><div class="art-orbit art-orbit-one"></div><div class="art-orbit art-orbit-two"></div>
+      <div class="art-core"><span>H&amp;E</span><b>→</b><span>IHC</span></div>
+      <div class="art-note art-note-top">GENERATION<br><strong>条件生成</strong></div><div class="art-note art-note-bottom">RESEARCH FOCUS<br><strong>医学图像 · 虚拟染色</strong></div>
+      <span class="art-index">01 / 02</span>
     </div>
   </section>
-
-  <div class="grid4">
-    <section class="gcell gcell-tall">
-      <h2 class="cv-label">研究经历</h2>
-      <ol class="log">
-        {"".join(log)}
-      </ol>
-      <p class="cv-more"><a href="process.html">六条改变过方向的判断，附当时的依据与后来的结果</a></p>
-      <p class="cv-more"><a href="research.html">全部研究记录、论文精读与调研档案</a></p>
-    </section>
-
-    <section class="gcell">
-      <h2 class="cv-label">学习经历</h2>
-      <dl class="kv kv-study">{''.join(study_rows)}</dl>
-      <p class="cv-more"><a href="notes.html">{len(course_notes)} 篇课程笔记，按 {len(by_subject)} 门学科成册</a></p>
-    </section>
-
-    <section class="gcell">
-      <h2 class="cv-label">写作</h2>
-      <ul class="wlist">
-        {"".join(wl)}
-      </ul>
-      <p class="cv-more"><a href="writing.html">全部写作</a></p>
-    </section>
-{csdn_cell}
-  </div>
-
-  <section class="cv-sec cv-skills">
-    <h2 class="cv-label">技能</h2>
-    <p class="skills-line">{skills_inline}</p>
+  <div class="home-strip"><span>RESEARCH INTERESTS</span><p>生成模型 <i>✳</i> 条件生成 <i>✳</i> 医学图像 <i>✳</i> 虚拟染色</p></div>
+  <section class="home-section home-about" id="about">
+    <div class="home-section-label"><span>01 / ABOUT</span><h2>关于我</h2></div>
+    <div class="home-about-text">{statement}<a class="text-link" href="research.html">了解研究方向 <span aria-hidden="true">↗</span></a></div>
   </section>
-
-  <section class="cv-sec cv-sec-last">
-    <h2 class="cv-label">全部内容</h2>
-    <ul class="figs">{fig_html}</ul>
-    <p class="cv-note">另有随笔 {len(essays)} 篇、教程 {len(tutorials)} 篇。全站 {total} 条内容可检索，按 <kbd>/</kbd> 直达。</p>
+  <section class="home-section home-projects" id="projects">
+    <div class="home-section-heading"><div><p class="home-kicker">02 / SELECTED RESEARCH</p><h2>精选研究<span>.</span></h2></div><p>从问题出发，以实验与分析推进研究。</p></div>
+    <div class="project-grid">{''.join(cards)}</div>
   </section>
+  <section class="home-section home-explore" id="explore">
+    <div class="home-section-heading"><div><p class="home-kicker">03 / EXPLORE</p><h2>研究之外，<br>继续深入<span>.</span></h2></div><p>项目过程、论文阅读与代码都在这里。</p></div>
+    <div class="explore-list">
+      <a href="process.html"><span>01</span><strong>研究路径与失败分析</strong><small>实验观察与判断</small><b aria-hidden="true">↗</b></a>
+      <a href="articles/list-readings.html"><span>02</span><strong>论文阅读</strong><small>方法、局限与研究关联</small><b aria-hidden="true">↗</b></a>
+      <a href="https://github.com/xu2388"><span>03</span><strong>GitHub</strong><small>代码与技术实践</small><b aria-hidden="true">↗</b></a>
+    </div>
+  </section>
+  <section class="home-contact"><p class="home-kicker">GET IN TOUCH</p><h2>让我们聊聊研究<span>.</span></h2><p>欢迎通过邮件交流生成模型与医学图像。</p><a class="home-btn home-btn-primary" href="mailto:{esc(get("email"))}">{esc(get("email"))} <span aria-hidden="true">↗</span></a></section>
 </main>
 """
-    return shell(f"{NAME} · {FIELD}", body, "", None, "cv-page",
-                 f"{NAME}，{role_line}。生成模型研究记录、论文精读与课程笔记。")
+    page = shell(f"{NAME} · 生成模型与医学图像", body, "", None, "home-page", f"{NAME}，太原理工大学人工智能专业本科生，研究生成模型与医学图像虚拟染色。")
+    return page.replace('<link rel="stylesheet" href="assets/style.css" />', '<link rel="stylesheet" href="assets/style.css" />\n<link rel="stylesheet" href="assets/home.css" />')
 
 
 # ------------------------------------------------------------------ 研究
@@ -409,9 +305,8 @@ def page_research(arts, notes, survey_n, paper_n):
   <header class="page-head">
     <h1>研究</h1>
     <div>
-      <p class="lede">一个问题的全部过程：任务怎么定义、哪里判断错了、后来改成什么。
-        长文按时间保留当时的判断与原始数据，精读与调研档案作为证据链单独归档。</p>
-      <p class="stat">{len(research)} 篇长文 · {len(res_notes)} 篇研究笔记 · {survey_n} 份调研档案 · {paper_n} 篇论文导读</p>
+      <p class="lede">虚拟染色项目、实验分析与论文阅读记录。</p>
+      <p class="stat">{len(research)} 篇研究文章，其中 {len(readings)} 篇论文精读</p>
     </div>
   </header>
 
@@ -452,21 +347,18 @@ def page_process(arts):
          "MLPA 的两个硬阈值（0.15 / 0.68，含 ^1.8 锐化）在 RGB 域标定；输入改成 H / DAB 双通道后数据域变了、"
          "阈值没变，监督项落在浓度分布尾部，几乎不激活。",
          "023", "换域阈值失效", "扩散生成染色浓度"),
-        ("竖纹不是数据问题，是 4 像素上采样网格",
-         "常量输入条纹归零、输入各向同性（方向比 0.84–1.00）、第一层竖/横增益逐位相同，"
-         "而列残差主频恒为 0.25 cycles/px、块周期恒 4.00 px——根因是解码器两次 2× 上采样。",
+        ("四像素周期伪影的来源",
+         "观察：列残差主频为 0.25 cycles/px，块周期为 4 像素；排除实验的证据指向解码器两次上采样形成的网格。修复方案仍需对照验证。",
          "024", "4像素网格伪影归因", "棋盘格伪影成因分析 · 扩散生成染色浓度"),
-        ("PSNR 上升可能只是「变淡」，模型在输出平均 IHC",
-         "PSNR +3.26 dB 的代价是 D/H 从 0.976 掉到 0.339；全量 796 张上真值 D/H 的 IQR 宽 0.767，"
-         "模型只有 0.037——输出与输入无关，坍缩成同一种「平均染色」。",
+        ("像素指标与染色表达可能不一致",
+         "观察：一次小样本对比中 PSNR 提升 3.26 dB，但 D/H 从 0.976 降至 0.339；检查点名称尚待核对。另一模型在 796 张图上的输出分布也明显变窄，两组配置不同。",
          "025", "平均IHC表达坍缩", "扩散生成染色浓度"),
         ("频域能约束纹理尺度，不能约束空间位置",
          "「伊红能量在低频、DAB 能量在高频所以存在能量搬迁」不成立——两张图各自统计，只说明各有频率特点；"
          "且幅度谱对平移几乎不敏感，约束位置必须引入相位或空间域手段。",
          "026", "频域约束的边界", "频域 · 频域科研思路"),
-        ("辅助损失会和噪声损失抢梯度，蛋白约束应走条件注入",
-         "扩散主干学的是 ε，辅助损失与主损失梯度方向可能相反而互相抵消；含噪 RGB 上统计蛋白量本身不可靠。"
-         "注：此条后来又被自己部分推翻（条件注入只能带进信息、带不进约束），至今未收敛。",
+        ("条件注入与辅助损失的作用边界",
+         "假设：辅助损失可能与噪声损失产生梯度冲突。后续分析指出，条件注入能提供信息，但本身不保证满足约束；具体作用仍待消融验证。",
          "028", "条件注入还是约束引导", "扩散生成染色浓度 · 逐像素扩散解释"),
     ]
     lis = []
@@ -475,7 +367,7 @@ def page_process(arts):
   <div>
     <h2>{esc(claim)}</h2>
     <p class="why">{esc(why)}</p>
-    <p class="to">→ <a href="articles/{art}-{slug}.html">文章 {art}</a>　出处：会话《{esc(src)}》</p>
+    <p class="to">→ <a href="articles/{art}-{slug}.html">查看实验记录</a></p>
   </div>
 </li>""")
     body = f"""
@@ -484,10 +376,7 @@ def page_process(arts):
   <header class="page-head">
     <h1>研究路径</h1>
     <div>
-      <p class="lede">这条线走了两年，下面六条是途中真正改变方向的判断。
-        每条都注明了当时的依据，以及后来它是否成立。
-        做法本身是通用的：先列假设清单，再用排除实验逐个判决，失败的同样留档。</p>
-      <p class="stat">六条判断 · 三份归因报告留档</p>
+      <p class="lede">围绕虚拟染色中的结构保持与表达评价，记录关键问题、实验观察及尚待验证的判断。</p>
     </div>
   </header>
 
@@ -495,9 +384,6 @@ def page_process(arts):
     {"".join(lis)}
   </ol>
 
-  <p class="judge-side">旁支：曾考虑把 MBTI 当作评价体系做人格空间的连续建模，
-    找到 MIRT 与 Q 矩阵一类心理测量学工具后搁置——与本方向无关，不影响主线。</p>
-  <p class="judge-note">以上判断均来自当时的实验记录，失败的同样保留。</p>
 </main>
 """
     return shell(f"研究路径 · {SITE_TITLE}", body, "", "研究", "",
@@ -730,9 +616,9 @@ def main():
         write(os.path.join(ROOT, "subject", subject_slug(subject) + ".html"),
               page_subject(subject, items))
 
-    page_list("研究记录", "完整的过程记录：问题、方法、实验与自我推翻。", research,
+    page_list("研究记录", "研究问题、实验观察与分析；包含论文精读。", research,
               "list-research.html", "研究")
-    page_list("论文精读", "逐篇拆解的文献：方法、结构约束、评价口径与和本方向的关系。", readings,
+    page_list("论文精读", "论文的问题、方法、局限与研究关联。", readings,
               "list-readings.html", "研究")
     page_list("研究笔记", "研究过程中的专题笔记：概念、推导、实验设置与踩坑记录。", res_notes,
               "list-research-notes.html", "研究")

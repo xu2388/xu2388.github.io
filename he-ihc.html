@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>H&amp;E→IHC 虚拟染色 · 徐冠华</title>
+<meta name="description" content="非严格配对病理图像的虚拟染色：结构保持、染色浓度建模与表达评价。" />
+<link rel="stylesheet" href="assets/style.css" />
+<script id="theme-init">try{var t=localStorage.getItem("theme");if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html">徐冠华</a><nav class="topnav"><a class="active" href="research.html">研究</a><a href="writing.html">写作</a><a href="notes.html">笔记</a><a href="archive.html">索引</a></nav><button class="nav-btn" type="button" aria-label="打开导航" aria-expanded="false">目录</button></div></header>
+<article class="article">
+<h1>H&amp;E→IHC 虚拟染色</h1>
+<div class="meta">个人研究 · 2026.09 — 至今</div>
+<h2>研究目标</h2>
+<p>针对 H&amp;E 与 IHC 连续切片非严格配对的问题，研究生成图像的组织结构保持与蛋白染色表达，并分别评价形态和表达。</p>
+<h2>方法与个人工作</h2>
+<ul>
+<li><strong>基线与对照：</strong>围绕 CUT 等无配对图像翻译方法开展基线研究，并探索扩散生成路线。</li>
+<li><strong>染色表示：</strong>探索在光密度与染色浓度空间建模；利用 Beer–Lambert 关系将浓度转换回 RGB 图像。</li>
+<li><strong>表达评价：</strong>开展 DAB 阳性区域、染色比例及逐图分布统计，结合 SSIM、PSNR 观察结构与表达差异。</li>
+<li><strong>实验诊断：</strong>分析阈值失效、周期性伪影与染色表达分布变窄等现象，保留失败实验和待验证假设。</li>
+</ul>
+<h2>阶段观察</h2>
+<p>实验记录中，不同配置曾出现像素重建指标改善而染色表达变化的现象；另一配置的逐图表达分布明显变窄。两组观察来自不同实验，不能合并解释。实验回顾还记录了 SSIM 和阳性区域比例等阶段数据；评估样本、阈值及检查点选择仍需与原始输出核对，暂不作为确定的性能提升展示。</p>
+<p>阳性面积比例接近真实数据，并不代表表达强度、空间位置或逐切片变化均准确。接下来的重点是分开验证结构保真与表达统计，并检查评价对配准误差的敏感性。</p>
+<h2>研究记录</h2>
+<p><a href="process.html">研究路径与失败分析</a> · <a href="articles/025-平均IHC表达坍缩.html">表达分布分析</a> · <a href="articles/024-4像素网格伪影归因.html">周期性伪影分析</a> · <a href="articles/015-浓度空间扩散M0实践.html">浓度空间扩散实验记录</a></p>
+</article>
+<footer class="site-footer"><div class="wrap"><span>徐冠华 · 研究档案</span><span><a href="archive.html">索引</a></span></div></footer>
+<script src="assets/blog.js" defer></script>
+</body>
+</html>

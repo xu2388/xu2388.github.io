@@ -4,20 +4,20 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>当模型输出「平均 IHC」：指标上升与表达坍缩</title>
-<meta name="description" content="某个配置把 PSNR 从 16.14 拉到 19.40（+3.26 dB），看似成功——但 D/H 从 0.976 掉到 0.339、阳性率从 0.001 掉到 0.009，指标上升是用「整体压淡」换来的。全量 796 张的逐图统计显示：真值 D/H 的 IQR 宽 0.767，模型只有 0.037；真值跨度 4.5 倍，模型 1.14 倍。模型不是每张图偏一点，而是对所有输入输出同一个「平均 IHC」。本文记录这套骗人的指标是怎么被拆穿的，以及此后「中位数 + IQR 宽度必须同报」的评价纪律。" />
+<meta name="description" content="小样本实验中，PSNR 提升伴随染色比例变化；另一模型在 796 张有效图像上的表达分布明显变窄。两组配置不同，模型归属与因果解释仍待核对。" />
 <link rel="stylesheet" href="../assets/style.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" />
 <script id="meta" type="application/json">
-{"title":"当模型输出「平均 IHC」：指标上升与表达坍缩","date":"2026-10-27","tags":["虚拟染色", "模式坍缩", "评价口径", "PSNR", "区域统计损失"],"category":"研究","summary":"某个配置把 PSNR 从 16.14 拉到 19.40（+3.26 dB），看似成功——但 D/H 从 0.976 掉到 0.339、阳性率从 0.001 掉到 0.009，指标上升是用「整体压淡」换来的。全量 796 张的逐图统计显示：真值 D/H 的 IQR 宽 0.767，模型只有 0.037；真值跨度 4.5 倍，模型 1.14 倍。模型不是每张图偏一点，而是对所有输入输出同一个「平均 IHC」。本文记录这套骗人的指标是怎么被拆穿的，以及此后「中位数 + IQR 宽度必须同报」的评价纪律。"}
+{"title":"当模型输出「平均 IHC」：指标上升与表达坍缩","date":"2026-10-27","tags":["虚拟染色", "模式坍缩", "评价口径", "PSNR", "区域统计损失"],"category":"研究","summary":"小样本实验中，PSNR 提升伴随染色比例变化；另一模型在 796 张有效图像上的表达分布明显变窄。两组配置不同，模型归属与因果解释仍待核对。"}
 </script>
 <script id="theme-init">try{var t=localStorage.getItem("theme");if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html">hua</a>
+    <a class="brand" href="../index.html">徐冠华</a>
     <nav class="topnav"><a class="active" href="../research.html">研究</a><a href="../writing.html">写作</a><a href="../notes.html">笔记</a><a href="../archive.html">索引</a></nav>
     <button class="nav-btn" type="button" aria-label="打开导航" aria-expanded="false">目录</button>
   </div>
@@ -25,7 +25,7 @@
 <article class="article">
 <h1>当模型输出「平均 IHC」：指标上升与表达坍缩</h1>
 <div class="meta">写于 2026-10-27 · 研究记录</div>
-<blockquote>一句话结论：PSNR 上升 3.26 dB 的那个配置，实际上把模型推向了「输出平均染色」的坍缩解——背景占画面多数，MSE 被背景主导，整体压淡反而让指标更好看。素材出处：会话《扩散生成染色浓度》2026-10-17/18 评估段。</blockquote>
+<blockquote>记录说明：小样本表和后文 796 张图像的统计属于不同配置，不能视为同一模型的连续验证。PSNR 19.40 的检查点名称与另一份实验记录不一致，需回查原始输出；关于成因的解释仍是待验证假设。</blockquote>
 <h2>一、问题</h2>
 <p>2026 年 10 月中下旬，2 通道 + 区域统计损失（H / DAB 均值 + 直方图 + 比值）的实验批次进入评估。这批实验的视觉现象先是零散的：阴性组织被染上棕色、强阳性区偏淡。当时需要回答的问题只有一个：这些配置里哪个是进展，哪个是假象。</p>
 <h2>二、当时的判断</h2>
@@ -65,7 +65,7 @@
 <p>一句话版本：当指标变好时，先问「它变好是真的像了，还是只是变淡了」。</p>
 <a class="back-link" href="list-research.html">← 返回研究记录</a>
 </article>
-<footer class="site-footer"><div class="wrap"><span>hua · 2024—2026 · 研究档案</span><span><a href="../archive.html">索引</a> · 纯静态 · GitHub Pages</span></div></footer>
+<footer class="site-footer"><div class="wrap"><span>徐冠华 · 2024—2026 · 研究档案</span><span><a href="../archive.html">索引</a> · 纯静态 · GitHub Pages</span></div></footer>
 <script src="../assets/blog.js" defer></script>
 </body>
 </html>
